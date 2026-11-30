@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+
+# dados pessoais: ficam só no computador
+PLANO.md

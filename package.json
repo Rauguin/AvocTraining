@@ -1,0 +1,26 @@
+{
+  "name": "treinos-garmin",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "validar": "tsx scripts/validar.ts",
+    "fase0": "tsx scripts/gerar-fase0.ts",
+    "fit": "tsx scripts/gerar-fit.ts"
+  },
+  "dependencies": {
+    "@garmin/fitsdk": "21.222.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}
