@@ -18,9 +18,11 @@ const ROTAS = {
     "Copie o .fit para a pasta GARMIN/NewFiles do relógio.",
     "Desconecte: o treino aparece em Treinos no relógio.",
   ] },
-  D: { titulo: "intervals.icu", passos: [
-    "No intervals.icu, crie o treino no dia certo enviando este arquivo.",
-    "Com “Upload planned workouts” ligado, ele vai para o Garmin Connect e chega ao relógio na próxima sincronização.",
+  D: { titulo: "automático pelo intervals.icu", passos: [
+    "Não precisa baixar nada: a cada atualização do plano, os treinos de hoje em diante vão para o intervals.icu.",
+    "O intervals.icu manda ao Garmin Connect os treinos dos próximos 7 dias, mais ou menos.",
+    "Abra o app Garmin Connect para sincronizar o Fênix 5X; o treino aparece no calendário e em Meus treinos.",
+    "Se faltar algum, o botão Baixar acima gera o arquivo para importar por cabo USB.",
   ] },
 } as const;
 

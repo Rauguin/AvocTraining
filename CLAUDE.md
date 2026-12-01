@@ -33,7 +33,12 @@ Esquema completo em `src/dados/esquema.ts` (Zod). Resumo:
 - `npm test`: testes (Vitest).
 - `npm run validar`: valida `data/plano.json` e gera o FIT de cada treino.
 - `npm run fase0`: gera os `.fit` de teste em `fase0/`.
+- `npm run sync`: envia os treinos de hoje em diante ao intervals.icu (precisa de `INTERVALS_API_KEY`; `-- --teste` só mostra o que faria). Roda sozinho no GitHub Actions a cada push, com o segredo `INTERVALS_API_KEY` do repositório.
 - `npm run build`: build de produção em `dist/` (o deploy roda no GitHub Actions a cada push na `main`).
+
+## Envio ao relógio
+
+O app do Garmin Connect no iPhone trata o `.fit` como percurso e o site do Connect só importa atividades (testado em 30/11/2026). Por isso os treinos vão ao relógio pelo intervals.icu: `src/intervals/sync.ts` sobe cada treino (o nosso FIT em base64, `external_id` = `avoc-` + id) e o intervals.icu repassa ao Garmin Connect os próximos ~7 dias. Só treinos de hoje em diante são criados, atualizados ou apagados; exemplos não sobem.
 
 ## Estrutura
 

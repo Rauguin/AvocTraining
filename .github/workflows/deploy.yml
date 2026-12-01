@@ -40,3 +40,22 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Envia os treinos de hoje em diante ao intervals.icu (que repassa ao Garmin Connect).
+  # Sem o segredo INTERVALS_API_KEY, o passo só avisa e termina sem erro.
+  intervals:
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: intervals
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run sync
+        env:
+          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}

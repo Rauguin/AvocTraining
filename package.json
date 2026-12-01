@@ -10,7 +10,8 @@
     "test": "vitest run",
     "validar": "tsx scripts/validar.ts",
     "fase0": "tsx scripts/gerar-fase0.ts",
-    "fit": "tsx scripts/gerar-fit.ts"
+    "fit": "tsx scripts/gerar-fit.ts",
+    "sync": "tsx scripts/sync-intervals.ts"
   },
   "dependencies": {
     "@garmin/fitsdk": "21.222.0",
