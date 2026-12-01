@@ -6,6 +6,24 @@ function armazem(): Armazem & { dados: Map<string, string> } {
   return { dados, getItem: (k) => dados.get(k) ?? null, setItem: (k, v) => void dados.set(k, v) };
 }
 
+describe("tema", () => {
+  it("escuro é o padrão, e a escolha fica gravada sem apagar as outras preferências", async () => {
+    const { temaSalvo } = await import("../src/ui/tema");
+    const { salvarPrefs } = await import("../src/estado/marcacoes");
+    const a = armazem();
+    expect(temaSalvo(a)).toBe("escuro");
+    salvarPrefs(a, { inicioDaSemana: "domingo", tema: "claro" });
+    expect(temaSalvo(a)).toBe("claro");
+    expect(lerPrefs(a).inicioDaSemana).toBe("domingo");
+  });
+  it("valor inválido cai no escuro", async () => {
+    const { temaSalvo } = await import("../src/ui/tema");
+    const a = armazem();
+    a.setItem("treinos:prefs:v1", JSON.stringify({ tema: "roxo" }));
+    expect(temaSalvo(a)).toBe("escuro");
+  });
+});
+
 describe("marcações", () => {
   it("marca, persiste e desmarca", () => {
     const a = armazem();

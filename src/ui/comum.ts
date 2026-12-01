@@ -19,6 +19,7 @@ export function caixaFeito(ctx: Contexto, t: Treino): HTMLButtonElement {
     "aria-checked": feito ? "true" : "false",
     "aria-label": `${feito ? "Desmarcar" : "Marcar"} ${t.titulo} como feito`,
     disabled: !pode,
+    "data-treino": t.id,
     title: pode ? undefined : "Semana futura: só leitura",
     onclick: (e: Event) => {
       e.stopPropagation();
@@ -26,6 +27,10 @@ export function caixaFeito(ctx: Contexto, t: Treino): HTMLButtonElement {
       ctx.marcacoes.alternar(t.id);
       if ("vibrate" in navigator) try { navigator.vibrate(10); } catch { /* ignora */ }
       ctx.redesenhar();
+      // o redesenho troca o DOM: o piscar vai na caixa nova deste treino
+      for (const el of document.querySelectorAll(".check")) {
+        if (el.getAttribute("data-treino") === t.id) el.classList.add("pulso");
+      }
     },
   });
   b.append(svg(ICONE.check));
@@ -71,6 +76,18 @@ export function barra(pct: number): HTMLElement {
   p.style.width = `${Math.max(0, Math.min(100, pct))}%`;
   b.append(p);
   return b;
+}
+
+/** Um bloco por treino da semana, aceso quando feito. */
+export function segmentos(feitos: boolean[]): HTMLElement {
+  const n = feitos.filter(Boolean).length;
+  let aceso = 0;
+  return h("div", { class: "segmentos", role: "img", "aria-label": `${n} de ${feitos.length} treinos feitos` },
+    feitos.map((f) => {
+      const s = h("span", { class: "seg" + (f ? " seg-feito" : "") });
+      if (f) s.style.setProperty("--s", String(aceso++));
+      return s;
+    }));
 }
 
 /** Agrupa a lista do dia: treino solto ou bloco combinado (T2). */

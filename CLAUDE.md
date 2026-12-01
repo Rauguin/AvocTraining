@@ -42,5 +42,5 @@ O app do Garmin Connect no iPhone trata o `.fit` como percurso e o site do Conne
 
 ## Estrutura
 
-- `src/dados`: esquema e tipos. `src/semana`: datas (fuso UTC-3) e totais. `src/estado`: marcações em localStorage e backup. `src/fit`: conversão treino → FIT. `src/ui`: telas. `src/sw.js`: service worker (o build injeta a lista de arquivos).
+- `src/dados`: esquema e tipos. `src/semana`: datas (fuso UTC-3) e totais. `src/estado`: marcações em localStorage e backup. `src/fit`: conversão treino → FIT. `src/ui`: telas (`tema.ts`: tema terminal escuro, o padrão, ou claro; a preferência fica em `treinos:prefs:v1` e é aplicada em `index.html` antes da primeira pintura; cores em `src/estilo.css`). `src/sw.js`: service worker (o build injeta a lista de arquivos).
 - `data/plano.json` é lido em tempo de execução (`plano.json` no site), com rede primeiro e cache como reserva offline.

@@ -39,7 +39,8 @@ export function telaAjustes(ctx: Contexto): HTMLElement {
     h("option", { value: "domingo", selected: prefs.inicioDaSemana === "domingo" }, "Domingo"),
   ) as HTMLSelectElement;
   sel.addEventListener("change", () => {
-    salvarPrefs(ctx.armazem, sel.value ? { inicioDaSemana: sel.value as "segunda" | "domingo" } : {});
+    const { inicioDaSemana: _antes, ...resto } = lerPrefs(ctx.armazem);
+    salvarPrefs(ctx.armazem, sel.value ? { ...resto, inicioDaSemana: sel.value as "segunda" | "domingo" } : resto);
     ctx.aviso("Início da semana atualizado.");
   });
 

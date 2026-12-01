@@ -4,7 +4,7 @@ import type { Treino } from "../dados/esquema";
 import type { Contexto } from "./contexto";
 import { h, svg } from "./dom";
 import { ICONE, ICONE_ESPORTE, NOME_ESPORTE } from "./icones";
-import { barra, blocosDoDia, linhaTreino, nomeCombinado } from "./comum";
+import { blocosDoDia, linhaTreino, nomeCombinado, segmentos } from "./comum";
 
 export function treinosDaSemana(ctx: Contexto, inicio: string): Treino[] {
   return diasDaSemana(inicio).flatMap((d) => ctx.doDia(d));
@@ -35,7 +35,7 @@ export function telaSemana(ctx: Contexto, dataRef?: string): HTMLElement {
             h("strong", {}, `${feitos} de ${treinos.length}`), situacao === "futura" ? " planejados" : " feitos",
             situacao !== "atual" ? h("a", { class: "link-hoje", href: "#/" }, "Hoje") : null,
           ),
-          barra((feitos / treinos.length) * 100),
+          segmentos(treinos.map((t) => ctx.marcacoes.feito(t.id))),
         )
       : situacao !== "atual" ? h("div", { class: "progresso" }, h("div", { class: "progresso-texto" }, h("a", { class: "link-hoje", href: "#/" }, "Voltar para hoje"))) : null,
   );

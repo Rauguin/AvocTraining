@@ -1,7 +1,8 @@
+import "@fontsource/vt323/latin-400.css";
 import "./estilo.css";
 import { validarPlano, type Plano } from "./dados/esquema";
 import { abrirArmazem, lerPrefs, Marcacoes } from "./estado/marcacoes";
-import { hojeISO } from "./semana/datas";
+import { dataCurta, hojeISO, inicioDaSemana, nomeDiaCurto } from "./semana/datas";
 import { indexar, type Contexto } from "./ui/contexto";
 import { h, svg } from "./ui/dom";
 import { ICONE } from "./ui/icones";
@@ -9,6 +10,7 @@ import { telaSemana } from "./ui/semana";
 import { telaTreino } from "./ui/treino";
 import { telaHistorico } from "./ui/historico";
 import { telaAjustes } from "./ui/ajustes";
+import { alternarTema, aplicarTema, temaSalvo } from "./ui/tema";
 
 const raiz = document.getElementById("app")!;
 
@@ -33,14 +35,30 @@ function telaErro(msg: string, detalhes?: string[]) {
   ));
 }
 
-function abas(rota: string) {
-  const item = (href: string, nome: string, icone: string, ativo: boolean) =>
-    h("a", { href, class: "aba" + (ativo ? " ativa" : ""), "aria-current": ativo ? "page" : undefined }, svg(icone), h("span", {}, nome));
+/** Rodapé no estilo da linha de status do tmux: janelas numeradas e a data de hoje. */
+function abas(rota: string, hoje: string) {
+  const item = (href: string, n: number, nome: string, ativo: boolean) =>
+    h("a", { href, class: "aba" + (ativo ? " ativa" : ""), "aria-current": ativo ? "page" : undefined },
+      h("span", { class: "aba-n", "aria-hidden": "true" }, String(n)), nome);
   return h("nav", { class: "abas", "aria-label": "Navegação" },
-    item("#/", "Semana", ICONE.semana, rota === "" || rota.startsWith("semana") || rota.startsWith("treino")),
-    item("#/historico", "Histórico", ICONE.historico, rota === "historico"),
-    item("#/ajustes", "Ajustes", ICONE.ajustes, rota === "ajustes"),
+    item("#/", 1, "semana", rota === "" || rota.startsWith("semana") || rota.startsWith("treino")),
+    item("#/historico", 2, "histórico", rota === "historico"),
+    item("#/ajustes", 3, "ajustes", rota === "ajustes"),
+    h("span", { class: "abas-data" }, `${nomeDiaCurto(hoje)} ${dataCurta(hoje)}`),
   );
+}
+
+const semMovimento = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+
+/** Escreve o comando letra a letra; se a tela for trocada no meio, para. */
+function digitar(el: HTMLElement, texto: string) {
+  let i = 0;
+  const passo = () => {
+    if (!el.isConnected) return;
+    el.textContent = texto.slice(0, ++i);
+    if (i < texto.length) window.setTimeout(passo, 14);
+  };
+  window.setTimeout(passo, 60);
 }
 
 async function iniciar() {
@@ -67,6 +85,24 @@ async function iniciar() {
     },
   };
 
+  aplicarTema(temaSalvo(armazem));
+
+  /** Linha de comando no topo: mostra onde você está e leva o botão de tema. */
+  function linhaDeComando(comando: string, animar: boolean) {
+    const cmd = h("span", { class: "term-cmd" }, animar ? "" : comando);
+    if (animar) digitar(cmd, comando);
+    const escuro = temaSalvo(armazem) === "escuro";
+    return h("div", { class: "term" },
+      h("div", { class: "term-linha", "aria-hidden": "true" },
+        h("span", { class: "term-prompt" }, "avoc:~$ "), cmd, h("span", { class: "term-cursor" })),
+      h("button", {
+        class: "botao-tema", type: "button",
+        "aria-label": escuro ? "Mudar para o tema dia" : "Mudar para o tema noite",
+        onclick: () => { alternarTema(armazem); desenhar(true); },
+      }, svg(escuro ? ICONE.sol : ICONE.lua), escuro ? "dia" : "noite"),
+    );
+  }
+
   let ultimaRota = "";
   function desenhar(manterRolagem = false) {
     const rota = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
@@ -78,11 +114,26 @@ async function iniciar() {
     else if (nome === "semana" && /^\d{4}-\d{2}-\d{2}$/.test(arg ?? "")) tela = telaSemana(ctx, arg);
     else tela = telaSemana(ctx);
 
+    const mesmaTela = manterRolagem && rota === ultimaRota;
+    const animar = !mesmaTela && !semMovimento();
+    const comando = nome === "treino" && arg ? `cat ${arg.replace(/^\d{4}-\d{2}-\d{2}-/, "")}`
+      : nome === "historico" ? "historico"
+      : nome === "ajustes" ? "ajustes"
+      : `semana ${inicioDaSemana(nome === "semana" && arg ? arg : ctx.hoje(), ctx.inicio())}`;
+    tela.prepend(linhaDeComando(comando, animar));
+    if (animar) {
+      // as linhas da tela "imprimem" em sequência (ver .entrada no CSS)
+      tela.classList.add("entrada");
+      const linhas = tela.querySelectorAll<HTMLElement>(
+        ":scope > :not(.term):not(.dias):not(.passos), .dias > .dia, .tela-treino > .passos > li, .semanas > li");
+      linhas.forEach((el, i) => { el.classList.add("imprime"); el.style.setProperty("--i", String(Math.min(i, 14))); });
+    }
+
     const y = window.scrollY;
     // preserva o estado aberto do bloco "Como importar" ao redesenhar
     const abertos = [...raiz.querySelectorAll("details[open]")].map((d) => d.className);
-    raiz.replaceChildren(tela, abas(nome ?? ""), toast);
-    if (manterRolagem && rota === ultimaRota) {
+    raiz.replaceChildren(tela, abas(nome ?? "", ctx.hoje()), toast);
+    if (mesmaTela) {
       raiz.querySelectorAll("details").forEach((d) => { if (abertos.includes(d.className)) d.open = true; });
       window.scrollTo(0, y);
     } else {
