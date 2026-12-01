@@ -1,0 +1,20 @@
+# Temporário: Fase 0 da v2.1. Não vai para a main.
+name: Fase 0 v2.1
+on:
+  push:
+    branches: [v21-fase0]
+permissions:
+  contents: read
+jobs:
+  fase0:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: bash scripts/fase0-v21.sh
+        env:
+          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
