@@ -72,6 +72,6 @@ describe("texto de treino do intervals.icu", () => {
       ] },
       { tipo: "descanso", duracao: { botaoLap: true } },
     ] });
-    expect(treinoParaTextoIcu(t)).toBe("Pool length: 50m\n\nMain Set 4x\n- Crawl forte 100mtr\n- Descanso 20s\n\nMain Set\n- Descanso press lap");
+    expect(treinoParaTextoIcu(t)).toBe("Pool length: 50m\n\nMain Set 4x\n- Crawl forte 100mtr\n- Descanso 20s\n\nMain Set\n- Descanso 1m press lap");
   });
 });

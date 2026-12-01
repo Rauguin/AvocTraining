@@ -43,8 +43,10 @@ function dica(p: PassoSimples): string {
 
 function linha(t: Treino, p: PassoSimples): string {
   const d = p.duracao;
-  const dur = "tempo" in d ? textoDuracaoIcu(d.tempo) : "distancia" in d ? textoDistanciaIcu(d.distancia, t.esporte) : "press lap";
-  return ["-", dica(p), dur, textoAlvoIcu(p.alvo)].filter(Boolean).join(" ");
+  const dur = "tempo" in d ? textoDuracaoIcu(d.tempo) : "distancia" in d ? textoDistanciaIcu(d.distancia, t.esporte) : "1m";
+  // botão lap: o intervals.icu exige uma duração nominal; "press lap" faz o passo só terminar no lap
+  const lap = "botaoLap" in d ? "press lap" : "";
+  return ["-", dica(p), dur, textoAlvoIcu(p.alvo), lap].filter(Boolean).join(" ");
 }
 
 const SECAO: Partial<Record<PassoSimples["tipo"], string>> = { aquecimento: "Warmup", desaquecimento: "Cooldown" };
