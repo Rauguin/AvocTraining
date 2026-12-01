@@ -37,6 +37,16 @@ describe("sincronização com intervals.icu", () => {
   });
 });
 
+describe("não reenvia o que não mudou", () => {
+  it("evento idêntico é pulado; mudança de texto é enviada", () => {
+    const ev = paraEvento(p.treinos[1], 25);
+    const igual = { id: 1, external_id: ev.external_id, start_date_local: ev.start_date_local, name: ev.name, type: ev.type, indoor: false, description: ev.description + "\n" };
+    expect(planejarSync(p, [igual], "2026-12-01").atualizar).toEqual([]);
+    expect(planejarSync(p, [{ ...igual, description: "- 5m" }], "2026-12-01").atualizar.map((a) => a.id)).toEqual([1]);
+    expect(planejarSync(p, [{ ...igual, name: "Outro" }], "2026-12-01").atualizar.map((a) => a.id)).toEqual([1]);
+  });
+});
+
 describe("texto de treino do intervals.icu", () => {
   it("corrida com aquecimento, repetição com ritmo absoluto e desaquecimento", () => {
     const t = treino({ esporte: "corrida", passos: [

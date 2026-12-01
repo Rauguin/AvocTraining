@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # atualiza o "feito" (atividades do Garmin, via intervals.icu) a cada 30 minutos
+  schedule:
+    - cron: "*/30 * * * *"
 
 permissions:
   contents: read
@@ -12,7 +15,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -26,6 +29,11 @@ jobs:
       - run: npm ci
       - run: npm run validar
       - run: npm test
+      # resumo do executado; fica fora do git e é publicado só no site
+      - run: npm run feito
+        env:
+          INTERVALS_API_KEY: ${{ secrets.INTERVALS_API_KEY }}
+          FEITO_PUBLICADO_URL: https://rauguin.github.io/AvocTraining/feito.json
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -45,6 +53,8 @@ jobs:
   # Sem o segredo INTERVALS_API_KEY, o passo só avisa e termina sem erro.
   intervals:
     needs: build
+    # no agendamento só o "feito" muda; o plano só é reenviado em push ou disparo manual
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     concurrency:
       group: intervals

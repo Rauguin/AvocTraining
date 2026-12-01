@@ -1,4 +1,4 @@
-/* Service worker: casca do app em cache (offline) e plano.json com rede primeiro. */
+/* Service worker: casca do app em cache (offline); plano.json e feito.json com rede primeiro. */
 const VERSAO = "__VERSAO_SW__";
 const CACHE = "treinos-" + VERSAO;
 const ARQUIVOS = __ARQUIVOS__;
@@ -6,7 +6,7 @@ const ARQUIVOS = __ARQUIVOS__;
 self.addEventListener("install", (e) => {
   e.waitUntil(
     caches.open(CACHE)
-      .then((c) => c.addAll([...ARQUIVOS, "./plano.json"]))
+      .then((c) => c.addAll([...ARQUIVOS, "./plano.json", "./feito.json"]))
       .then(() => self.skipWaiting()),
   );
 });
@@ -40,7 +40,7 @@ self.addEventListener("fetch", (e) => {
   const escopo = new URL(self.registration.scope);
   const rel = "./" + url.pathname.slice(escopo.pathname.length);
 
-  if (rel === "./plano.json") return e.respondWith(redePrimeiro(req, "./plano.json"));
+  if (rel === "./plano.json" || rel === "./feito.json") return e.respondWith(redePrimeiro(req, rel));
   if (req.mode === "navigate") return e.respondWith(redePrimeiro(req, "./"));
   e.respondWith(caches.match(rel).then((c) => c || fetch(req)));
 });

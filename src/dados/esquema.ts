@@ -67,6 +67,8 @@ const TreinoBase = {
   resumo: z.string().max(200).optional(),
   observacoes: z.string().max(1000).optional(),
   exemplo: z.boolean().optional(),
+  /** correção manual do pareamento: id da atividade no intervals.icu */
+  atividade: z.string().regex(/^i?\d+$/).optional(),
   combinado: z.object({ grupo: z.string().min(1), ordem: z.number().int().min(1).max(5) }).strict().optional(),
   passos: z.array(Passo).min(1),
 };
