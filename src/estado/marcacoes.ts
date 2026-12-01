@@ -3,7 +3,7 @@
 const CHAVE = "treinos:feitos:v1";
 const CHAVE_PREFS = "treinos:prefs:v1";
 
-export interface Prefs { inicioDaSemana?: "segunda" | "domingo" }
+export interface Prefs { inicioDaSemana?: "segunda" | "domingo"; tema?: "escuro" | "claro" }
 export type Feitos = Record<string, string>; // id → ISO de quando marcou
 
 export interface Armazem { getItem(k: string): string | null; setItem(k: string, v: string): void }
@@ -70,7 +70,7 @@ export class Marcacoes {
     for (const [k, v] of Object.entries(feitos)) if (!(k in this.feitos)) { this.feitos[k] = v; novos++; }
     this.salvar();
     const prefs = (o as { prefs?: Prefs }).prefs;
-    if (prefs && typeof prefs === "object") salvarPrefs(this.armazem, prefs);
+    if (prefs && typeof prefs === "object") salvarPrefs(this.armazem, { ...lerPrefs(this.armazem), ...prefs });
     return novos;
   }
 }
@@ -80,6 +80,7 @@ export function lerPrefs(a: Armazem): Prefs {
     const o = JSON.parse(a.getItem(CHAVE_PREFS) ?? "{}");
     const p: Prefs = {};
     if (o.inicioDaSemana === "segunda" || o.inicioDaSemana === "domingo") p.inicioDaSemana = o.inicioDaSemana;
+    if (o.tema === "escuro" || o.tema === "claro") p.tema = o.tema;
     return p;
   } catch { return {}; }
 }
