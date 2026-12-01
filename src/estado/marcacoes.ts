@@ -1,4 +1,5 @@
 /** Marcações de "feito" guardadas no aparelho (localStorage), com backup em JSON. */
+import { juntarVo2, lerVo2 } from "./vo2";
 
 const CHAVE = "treinos:feitos:v1";
 const CHAVE_PREFS = "treinos:prefs:v1";
@@ -57,7 +58,7 @@ export class Marcacoes {
   todos(): Feitos { return { ...this.feitos }; }
 
   exportar(agora = new Date()): string {
-    return JSON.stringify({ app: "treinos-garmin", versao: 1, exportadoEm: agora.toISOString(), feitos: this.feitos, prefs: lerPrefs(this.armazem) }, null, 2);
+    return JSON.stringify({ app: "treinos-garmin", versao: 1, exportadoEm: agora.toISOString(), feitos: this.feitos, prefs: lerPrefs(this.armazem), vo2: lerVo2(this.armazem) }, null, 2);
   }
   /** Importa um backup, juntando com o que já existe. Devolve quantas marcações novas entraram. */
   importar(txt: string): number {
@@ -71,6 +72,7 @@ export class Marcacoes {
     this.salvar();
     const prefs = (o as { prefs?: Prefs }).prefs;
     if (prefs && typeof prefs === "object") salvarPrefs(this.armazem, { ...lerPrefs(this.armazem), ...prefs });
+    juntarVo2(this.armazem, (o as { vo2?: unknown }).vo2);
     return novos;
   }
 }

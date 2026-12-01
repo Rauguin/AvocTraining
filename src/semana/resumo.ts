@@ -76,3 +76,12 @@ export function totaisPorEsporte(treinos: Treino[]): Map<Esporte, Totais & { qtd
   }
   return m;
 }
+
+/** Ritmo a partir da velocidade média (m/s): "5:58 /km" na corrida, "1:52 /100 m" na natação, km/h na bike. */
+export function formatarVelocidade(ms: number, esporte: Esporte | "outro"): string {
+  if (!(ms > 0)) return "";
+  if (esporte === "bike" || esporte === "outro") return `${(ms * 3.6).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} km/h`;
+  const base = esporte === "natacao" ? 100 : 1000;
+  const seg = Math.round(base / ms);
+  return `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, "0")} ${esporte === "natacao" ? "/100 m" : "/km"}`;
+}

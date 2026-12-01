@@ -4,26 +4,32 @@ import { situacaoDaSemana, inicioDaSemana } from "../semana/datas";
 import type { Contexto } from "./contexto";
 import { h, svg } from "./dom";
 import { ICONE, ICONE_ESPORTE, NOME_ESPORTE } from "./icones";
+import { seloSituacao } from "./feito";
+import type { Faixa } from "../feito/aderencia";
 
 export function podeMarcar(ctx: Contexto, t: Treino): boolean {
   return situacaoDaSemana(inicioDaSemana(t.data, ctx.inicio()), ctx.hoje(), ctx.inicio()) !== "futura";
 }
 
 export function caixaFeito(ctx: Contexto, t: Treino): HTMLButtonElement {
-  const feito = ctx.marcacoes.feito(t.id);
+  const sit = ctx.situacao(t);
+  const feito = sit.feito;
+  const garmin = sit.origem === "garmin";
   const pode = podeMarcar(ctx, t);
   const b = h("button", {
     class: "check" + (feito ? " feito" : ""),
     type: "button",
     role: "checkbox",
     "aria-checked": feito ? "true" : "false",
-    "aria-label": `${feito ? "Desmarcar" : "Marcar"} ${t.titulo} como feito`,
+    "aria-label": garmin ? `${t.titulo}: feito, registrado pelo Garmin` : `${feito ? "Desmarcar" : "Marcar"} ${t.titulo} como feito`,
     disabled: !pode,
     "data-treino": t.id,
     title: pode ? undefined : "Semana futura: só leitura",
     onclick: (e: Event) => {
       e.stopPropagation();
       e.preventDefault();
+      // feito que veio do sync não se desfaz à mão (e o sync nunca mexe na marcação manual)
+      if (garmin) { ctx.aviso("Feito registrado pelo Garmin."); return; }
       ctx.marcacoes.alternar(t.id);
       if ("vibrate" in navigator) try { navigator.vibrate(10); } catch { /* ignora */ }
       ctx.redesenhar();
@@ -53,13 +59,13 @@ export function etiquetas(t: Treino): HTMLElement[] {
 
 export function linhaTreino(ctx: Contexto, t: Treino): HTMLElement {
   const total = textoTotais(totaisDoTreino(t), t.esporte);
-  const feito = ctx.marcacoes.feito(t.id);
-  return h("li", { class: "treino" + (feito ? " treino-feito" : "") },
+  const sit = ctx.situacao(t);
+  return h("li", { class: "treino" + (sit.feito ? " treino-feito" : "") },
     caixaFeito(ctx, t),
     h("a", { class: "treino-link", href: `#/treino/${encodeURIComponent(t.id)}` },
       seloEsporte(t),
       h("span", { class: "treino-texto" },
-        h("span", { class: "treino-titulo" }, t.titulo),
+        h("span", { class: "treino-topo" }, h("span", { class: "treino-titulo" }, t.titulo), seloSituacao(sit)),
         h("span", { class: "treino-sub" },
           [t.resumo, total].filter(Boolean).join(" · "),
         ),
@@ -78,14 +84,15 @@ export function barra(pct: number): HTMLElement {
   return b;
 }
 
-/** Um bloco por treino da semana, aceso quando feito. */
-export function segmentos(feitos: boolean[]): HTMLElement {
-  const n = feitos.filter(Boolean).length;
+/** Um bloco por treino da semana: aceso quando feito, na cor da faixa de aderência. */
+export function segmentos(itens: { feito: boolean; faixa?: Faixa }[]): HTMLElement {
+  const n = itens.filter((i) => i.feito).length;
+  const perdidos = itens.filter((i) => i.faixa === "vermelho").length;
   let aceso = 0;
-  return h("div", { class: "segmentos", role: "img", "aria-label": `${n} de ${feitos.length} treinos feitos` },
-    feitos.map((f) => {
-      const s = h("span", { class: "seg" + (f ? " seg-feito" : "") });
-      if (f) s.style.setProperty("--s", String(aceso++));
+  return h("div", { class: "segmentos", role: "img", "aria-label": `${n} de ${itens.length} treinos feitos${perdidos ? `, ${perdidos} não feito${perdidos > 1 ? "s" : ""}` : ""}` },
+    itens.map((it) => {
+      const s = h("span", { class: "seg" + (it.feito ? " seg-feito" : "") + (it.faixa ? ` seg-${it.faixa}` : "") });
+      if (it.feito) s.style.setProperty("--s", String(aceso++));
       return s;
     }));
 }

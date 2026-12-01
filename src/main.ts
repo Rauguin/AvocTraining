@@ -3,7 +3,11 @@ import "./estilo.css";
 import { validarPlano, type Plano } from "./dados/esquema";
 import { abrirArmazem, lerPrefs, Marcacoes } from "./estado/marcacoes";
 import { dataCurta, hojeISO, inicioDaSemana, nomeDiaCurto } from "./semana/datas";
-import { indexar, type Contexto } from "./ui/contexto";
+import { fazerSituacao, indexar, indexarFeito, type Contexto } from "./ui/contexto";
+import { FEITO_VAZIO, lerFeito, type Feito } from "./feito/esquema";
+import { telaForma } from "./ui/forma";
+import { botaoSync } from "./ui/sync";
+import { dispararEAguardar, ErroSync, lerToken } from "./sync/github";
 import { h, svg } from "./ui/dom";
 import { ICONE } from "./ui/icones";
 import { telaSemana } from "./ui/semana";
@@ -28,6 +32,15 @@ async function carregarPlano(): Promise<{ plano: Plano } | { erro: string; detal
   return { plano: v.plano };
 }
 
+/** O resumo do executado é opcional: sem ele (ou com ele inválido) o app funciona como na v1. */
+async function carregarFeito(): Promise<Feito> {
+  try {
+    const r = await fetch(`${import.meta.env.BASE_URL}feito.json`, { cache: "no-cache" });
+    if (!r.ok) return FEITO_VAZIO;
+    return lerFeito(await r.json());
+  } catch { return FEITO_VAZIO; }
+}
+
 function telaErro(msg: string, detalhes?: string[]) {
   raiz.replaceChildren(h("main", { class: "tela" },
     h("div", { class: "alerta" }, h("p", {}, msg), detalhes?.length ? h("ul", {}, detalhes.map((d) => h("li", {}, h("code", {}, d)))) : null),
@@ -43,7 +56,8 @@ function abas(rota: string, hoje: string) {
   return h("nav", { class: "abas", "aria-label": "Navegação" },
     item("#/", 1, "semana", rota === "" || rota.startsWith("semana") || rota.startsWith("treino")),
     item("#/historico", 2, "histórico", rota === "historico"),
-    item("#/ajustes", 3, "ajustes", rota === "ajustes"),
+    item("#/forma", 3, "forma", rota === "forma"),
+    item("#/ajustes", 4, "ajustes", rota === "ajustes"),
     h("span", { class: "abas-data" }, `${nomeDiaCurto(hoje)} ${dataCurta(hoje)}`),
   );
 }
@@ -62,20 +76,20 @@ function digitar(el: HTMLElement, texto: string) {
 }
 
 async function iniciar() {
-  const r = await carregarPlano();
+  const [r, feitoInicial] = await Promise.all([carregarPlano(), carregarFeito()]);
   if ("erro" in r) return telaErro(r.erro, r.detalhes);
-  const plano = r.plano;
   const { armazem, persistente } = abrirArmazem();
   const marcacoes = new Marcacoes(armazem);
-  const { porId, doDia } = indexar(plano);
 
   const toast = h("div", { class: "toast", role: "status", "aria-live": "polite" });
   let timerToast: number | undefined;
 
-  const ctx: Contexto = {
-    plano, marcacoes, armazem, persistente, porId, doDia,
+  const ctx = {
+    marcacoes, armazem, persistente,
     hoje: () => hojeISO(),
-    inicio: () => lerPrefs(armazem).inicioDaSemana ?? plano.config.inicioDaSemana,
+    inicio: () => lerPrefs(armazem).inicioDaSemana ?? ctx.plano.config.inicioDaSemana,
+    sync: { fase: "parado" },
+    sincronizar,
     redesenhar: () => desenhar(true),
     aviso: (m) => {
       toast.textContent = m;
@@ -83,7 +97,42 @@ async function iniciar() {
       clearTimeout(timerToast);
       timerToast = window.setTimeout(() => toast.classList.remove("visivel"), 2500);
     },
-  };
+  } as Contexto;
+  ctx.situacao = fazerSituacao(ctx);
+
+  /** Troca o plano e o feito em uso (na abertura e a cada sync). */
+  function usar(plano: Plano, feito: Feito) {
+    Object.assign(ctx, { plano, feito }, indexar(plano));
+    Object.assign(ctx, indexarFeito(feito, ctx.porId));
+  }
+  usar(r.plano, feitoInicial);
+
+  /**
+   * Botão Sync. Sempre recarrega plano.json e feito.json. Com token do GitHub guardado em Ajustes,
+   * antes dispara a atualização e espera o site novo; sem token, os dados chegam sozinhos a cada 30 minutos.
+   */
+  async function sincronizar() {
+    if (ctx.sync.fase === "sincronizando") return;
+    const estado = (fase: Contexto["sync"]["fase"], msg?: string) => { ctx.sync = { fase, msg }; desenhar(true); };
+    const token = lerToken(armazem);
+    try {
+      if (token) {
+        estado("sincronizando", "atualizando no github…");
+        await dispararEAguardar(token);
+      } else estado("sincronizando");
+      const [novo, feito] = await Promise.all([carregarPlano(), carregarFeito()]);
+      if ("erro" in novo) throw new ErroSync("Sem conexão: não deu para recarregar os dados.");
+      usar(novo.plano, feito);
+      estado("parado");
+      ctx.aviso(navigator.onLine === false ? "Sem conexão: mostrando os últimos dados salvos."
+        : token ? "Sincronizado com o Garmin." : feito.geradoEm
+        ? "Dados recarregados. Eles atualizam sozinhos a cada 30 minutos."
+        : "Plano recarregado. Os dados do Garmin ainda não foram publicados.");
+    } catch (e) {
+      estado("erro");
+      ctx.aviso(e instanceof ErroSync ? e.message : "Não deu para sincronizar. Confira a conexão e tente de novo.");
+    }
+  }
 
   aplicarTema(temaSalvo(armazem));
 
@@ -95,6 +144,7 @@ async function iniciar() {
     return h("div", { class: "term" },
       h("div", { class: "term-linha", "aria-hidden": "true" },
         h("span", { class: "term-prompt" }, "avoc:~$ "), cmd, h("span", { class: "term-cursor" })),
+      botaoSync(ctx),
       h("button", {
         class: "botao-tema", type: "button",
         "aria-label": escuro ? "Mudar para o tema dia" : "Mudar para o tema noite",
@@ -111,6 +161,7 @@ async function iniciar() {
     if (nome === "treino" && arg) tela = telaTreino(ctx, arg);
     else if (nome === "historico") tela = telaHistorico(ctx);
     else if (nome === "ajustes") tela = telaAjustes(ctx);
+    else if (nome === "forma") tela = telaForma(ctx);
     else if (nome === "semana" && /^\d{4}-\d{2}-\d{2}$/.test(arg ?? "")) tela = telaSemana(ctx, arg);
     else tela = telaSemana(ctx);
 
@@ -119,13 +170,14 @@ async function iniciar() {
     const comando = nome === "treino" && arg ? `cat ${arg.replace(/^\d{4}-\d{2}-\d{2}-/, "")}`
       : nome === "historico" ? "historico"
       : nome === "ajustes" ? "ajustes"
+      : nome === "forma" ? "forma"
       : `semana ${inicioDaSemana(nome === "semana" && arg ? arg : ctx.hoje(), ctx.inicio())}`;
     tela.prepend(linhaDeComando(comando, animar));
     if (animar) {
       // as linhas da tela "imprimem" em sequência (ver .entrada no CSS)
       tela.classList.add("entrada");
       const linhas = tela.querySelectorAll<HTMLElement>(
-        ":scope > :not(.term):not(.dias):not(.passos), .dias > .dia, .tela-treino > .passos > li, .semanas > li");
+        ":scope > :not(.term):not(.dias):not(.passos):not(.mostradores), .dias > .dia, .tela-treino > .passos > li, .semanas > li, .mostradores > li");
       linhas.forEach((el, i) => { el.classList.add("imprime"); el.style.setProperty("--i", String(Math.min(i, 14))); });
     }
 
