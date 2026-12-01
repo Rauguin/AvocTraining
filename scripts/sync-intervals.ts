@@ -29,7 +29,9 @@ async function api(metodo: string, caminho: string, corpo?: unknown) {
   return txt ? JSON.parse(txt) : null;
 }
 
-const v = validarPlano(JSON.parse(readFileSync("data/plano.json", "utf8")));
+const iPlano = process.argv.indexOf("--plano");
+const arquivoPlano = iPlano > 0 ? process.argv[iPlano + 1] : "data/plano.json";
+const v = validarPlano(JSON.parse(readFileSync(arquivoPlano, "utf8")));
 if (!v.ok) { console.error(v.erros.join("\n")); process.exit(1); }
 const plano = v.plano;
 const hoje = hojeISO();
