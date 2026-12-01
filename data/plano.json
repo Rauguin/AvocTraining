@@ -15,16 +15,52 @@
       "resumo": "Tiros de 1 km em ritmo de 10 km",
       "observacoes": "Pista ou trecho plano",
       "passos": [
-        { "tipo": "aquecimento", "duracao": { "tempo": 600 }, "alvo": { "tipo": "livre" } },
         {
-          "tipo": "repeticao", "vezes": 5,
+          "tipo": "aquecimento",
+          "duracao": {
+            "tempo": 600
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        },
+        {
+          "tipo": "repeticao",
+          "vezes": 5,
           "passos": [
-            { "tipo": "tiro", "nome": "Forte", "duracao": { "distancia": 1000 },
-              "alvo": { "tipo": "ritmo", "de": "4:30", "ate": "4:15" } },
-            { "tipo": "recuperacao", "nome": "Trote", "duracao": { "tempo": 120 }, "alvo": { "tipo": "livre" } }
+            {
+              "tipo": "tiro",
+              "nome": "Forte",
+              "duracao": {
+                "distancia": 1000
+              },
+              "alvo": {
+                "tipo": "ritmo",
+                "de": "4:30",
+                "ate": "4:15"
+              }
+            },
+            {
+              "tipo": "recuperacao",
+              "nome": "Trote",
+              "duracao": {
+                "tempo": 120
+              },
+              "alvo": {
+                "tipo": "livre"
+              }
+            }
           ]
         },
-        { "tipo": "desaquecimento", "duracao": { "tempo": 600 }, "alvo": { "tipo": "livre" } }
+        {
+          "tipo": "desaquecimento",
+          "duracao": {
+            "tempo": 600
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
       ]
     },
     {
@@ -36,19 +72,65 @@
       "titulo": "8 x 50 crawl forte",
       "resumo": "Tiros curtos de crawl e pernada com prancha",
       "passos": [
-        { "tipo": "aquecimento", "duracao": { "distancia": 200 }, "alvo": { "tipo": "livre" } },
         {
-          "tipo": "repeticao", "vezes": 8,
+          "tipo": "aquecimento",
+          "duracao": {
+            "distancia": 200
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        },
+        {
+          "tipo": "repeticao",
+          "vezes": 8,
           "passos": [
-            { "tipo": "tiro", "nome": "Crawl forte", "duracao": { "distancia": 50 },
-              "alvo": { "tipo": "nado", "estilo": "crawl" } },
-            { "tipo": "descanso", "duracao": { "tempo": 20 } }
+            {
+              "tipo": "tiro",
+              "nome": "Crawl forte",
+              "duracao": {
+                "distancia": 50
+              },
+              "alvo": {
+                "tipo": "nado",
+                "estilo": "crawl"
+              }
+            },
+            {
+              "tipo": "descanso",
+              "duracao": {
+                "tempo": 20
+              }
+            }
           ]
         },
-        { "tipo": "tiro", "nome": "Pernada", "duracao": { "distancia": 100 },
-          "alvo": { "tipo": "nado", "estilo": "educativo" }, "equipamento": "prancha" },
-        { "tipo": "descanso", "duracao": { "botaoLap": true } },
-        { "tipo": "desaquecimento", "duracao": { "distancia": 100 }, "alvo": { "tipo": "livre" } }
+        {
+          "tipo": "tiro",
+          "nome": "Pernada",
+          "duracao": {
+            "distancia": 100
+          },
+          "alvo": {
+            "tipo": "nado",
+            "estilo": "educativo"
+          },
+          "equipamento": "prancha"
+        },
+        {
+          "tipo": "descanso",
+          "duracao": {
+            "botaoLap": true
+          }
+        },
+        {
+          "tipo": "desaquecimento",
+          "duracao": {
+            "distancia": 100
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
       ]
     },
     {
@@ -57,21 +139,63 @@
       "esporte": "bike",
       "exemplo": true,
       "ambiente": "rua",
-      "combinado": { "grupo": "2026-12-05-t2", "ordem": 1 },
+      "combinado": {
+        "grupo": "2026-12-05-t2",
+        "ordem": 1
+      },
       "titulo": "3 x 10 min no limiar",
       "resumo": "Bike do T2, com alvo de potência",
       "passos": [
-        { "tipo": "aquecimento", "duracao": { "tempo": 900 }, "alvo": { "tipo": "potencia", "zona": 2 } },
         {
-          "tipo": "repeticao", "vezes": 3,
+          "tipo": "aquecimento",
+          "duracao": {
+            "tempo": 900
+          },
+          "alvo": {
+            "tipo": "potencia",
+            "zona": 2
+          }
+        },
+        {
+          "tipo": "repeticao",
+          "vezes": 3,
           "passos": [
-            { "tipo": "tiro", "duracao": { "tempo": 600 },
-              "alvo": { "tipo": "potencia", "unidade": "watts", "de": 250, "ate": 270 } },
-            { "tipo": "recuperacao", "duracao": { "tempo": 300 },
-              "alvo": { "tipo": "potencia", "unidade": "ftp", "de": 50, "ate": 60 } }
+            {
+              "tipo": "tiro",
+              "duracao": {
+                "tempo": 600
+              },
+              "alvo": {
+                "tipo": "potencia",
+                "unidade": "watts",
+                "de": 250,
+                "ate": 270
+              }
+            },
+            {
+              "tipo": "recuperacao",
+              "duracao": {
+                "tempo": 300
+              },
+              "alvo": {
+                "tipo": "potencia",
+                "unidade": "ftp",
+                "de": 50,
+                "ate": 60
+              }
+            }
           ]
         },
-        { "tipo": "desaquecimento", "duracao": { "tempo": 600 }, "alvo": { "tipo": "fc", "zona": 2 } }
+        {
+          "tipo": "desaquecimento",
+          "duracao": {
+            "tempo": 600
+          },
+          "alvo": {
+            "tipo": "fc",
+            "zona": 2
+          }
+        }
       ]
     },
     {
@@ -79,11 +203,254 @@
       "data": "2026-12-05",
       "esporte": "corrida",
       "exemplo": true,
-      "combinado": { "grupo": "2026-12-05-t2", "ordem": 2 },
+      "combinado": {
+        "grupo": "2026-12-05-t2",
+        "ordem": 2
+      },
       "titulo": "Transição 3 km",
       "resumo": "Corrida logo depois da bike",
       "passos": [
-        { "tipo": "ativo", "nome": "Transição", "duracao": { "distancia": 3000 }, "alvo": { "tipo": "fc", "zona": 3 } }
+        {
+          "tipo": "ativo",
+          "nome": "Transição",
+          "duracao": {
+            "distancia": 3000
+          },
+          "alvo": {
+            "tipo": "fc",
+            "zona": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-01-corrida-teste-sync",
+      "data": "2026-12-01",
+      "esporte": "corrida",
+      "titulo": "TESTE corrida 5x1km",
+      "resumo": "Teste do envio automático; pode apagar",
+      "passos": [
+        {
+          "tipo": "aquecimento",
+          "duracao": {
+            "tempo": 600
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        },
+        {
+          "tipo": "repeticao",
+          "vezes": 5,
+          "passos": [
+            {
+              "tipo": "tiro",
+              "duracao": {
+                "distancia": 1000
+              },
+              "alvo": {
+                "tipo": "ritmo",
+                "de": "4:30",
+                "ate": "4:15"
+              },
+              "nome": "Forte"
+            },
+            {
+              "tipo": "recuperacao",
+              "duracao": {
+                "tempo": 120
+              },
+              "alvo": {
+                "tipo": "fc",
+                "zona": 2
+              },
+              "nome": "Trote"
+            }
+          ]
+        },
+        {
+          "tipo": "desaquecimento",
+          "duracao": {
+            "tempo": 600
+          },
+          "alvo": {
+            "tipo": "fc",
+            "de": 120,
+            "ate": 140
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-01-bike-teste-sync-rolo",
+      "data": "2026-12-01",
+      "esporte": "bike",
+      "ambiente": "rolo",
+      "titulo": "TESTE bike rolo",
+      "resumo": "Teste do envio automático; pode apagar",
+      "passos": [
+        {
+          "tipo": "aquecimento",
+          "duracao": {
+            "tempo": 300
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        },
+        {
+          "tipo": "tiro",
+          "duracao": {
+            "tempo": 600
+          },
+          "alvo": {
+            "tipo": "potencia",
+            "unidade": "watts",
+            "de": 200,
+            "ate": 220
+          }
+        },
+        {
+          "tipo": "desaquecimento",
+          "duracao": {
+            "tempo": 300
+          },
+          "alvo": {
+            "tipo": "cadencia",
+            "de": 85,
+            "ate": 95
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-natacao-teste-sync",
+      "data": "2026-12-02",
+      "esporte": "natacao",
+      "piscina": 25,
+      "titulo": "TESTE natação 8x50",
+      "resumo": "Teste do envio automático; pode apagar",
+      "passos": [
+        {
+          "tipo": "aquecimento",
+          "duracao": {
+            "distancia": 200
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        },
+        {
+          "tipo": "repeticao",
+          "vezes": 8,
+          "passos": [
+            {
+              "tipo": "tiro",
+              "duracao": {
+                "distancia": 50
+              },
+              "alvo": {
+                "tipo": "nado",
+                "estilo": "crawl"
+              },
+              "nome": "Crawl forte"
+            },
+            {
+              "tipo": "descanso",
+              "duracao": {
+                "tempo": 20
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "tiro",
+          "duracao": {
+            "distancia": 100
+          },
+          "alvo": {
+            "tipo": "nado",
+            "estilo": "educativo"
+          },
+          "nome": "Pernada",
+          "equipamento": "prancha"
+        },
+        {
+          "tipo": "descanso",
+          "duracao": {
+            "botaoLap": true
+          }
+        },
+        {
+          "tipo": "desaquecimento",
+          "duracao": {
+            "distancia": 100
+          },
+          "alvo": {
+            "tipo": "nado",
+            "estilo": "costas"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-bike-teste-sync-rua",
+      "data": "2026-12-02",
+      "esporte": "bike",
+      "ambiente": "rua",
+      "titulo": "TESTE bike rua",
+      "resumo": "Teste do envio automático; pode apagar",
+      "passos": [
+        {
+          "tipo": "aquecimento",
+          "duracao": {
+            "tempo": 600
+          },
+          "alvo": {
+            "tipo": "potencia",
+            "zona": 2
+          }
+        },
+        {
+          "tipo": "repeticao",
+          "vezes": 3,
+          "passos": [
+            {
+              "tipo": "tiro",
+              "duracao": {
+                "tempo": 300
+              },
+              "alvo": {
+                "tipo": "potencia",
+                "unidade": "ftp",
+                "de": 95,
+                "ate": 105
+              }
+            },
+            {
+              "tipo": "recuperacao",
+              "duracao": {
+                "tempo": 180
+              },
+              "alvo": {
+                "tipo": "potencia",
+                "unidade": "ftp",
+                "de": 50,
+                "ate": 60
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "desaquecimento",
+          "duracao": {
+            "tempo": 600
+          },
+          "alvo": {
+            "tipo": "fc",
+            "zona": 2
+          }
+        }
       ]
     }
   ]

@@ -45,15 +45,33 @@ for (const { evento: e } of p.atualizar) console.log(`  ~ ${e.start_date_local.s
 for (const e of p.apagar) console.log(`  - ${e.start_date_local.slice(0, 10)} ${e.name}`);
 if (teste) process.exit(0);
 
+/** Resumo de como o intervals.icu leu a estrutura do treino (para conferir no log). */
+function resumoEstrutura(e: { name?: string; type?: string; workout_doc?: { steps?: unknown[] } }) {
+  const passos = e.workout_doc?.steps;
+  if (!passos?.length) return `  ? ${e.type} ${e.name}: SEM ESTRUTURA lida pelo intervals.icu`;
+  const fmt = (x: Record<string, unknown>): string => {
+    const partes = Object.entries(x)
+      .filter(([k]) => !["steps", "text"].includes(k))
+      .map(([k, v]) => `${k}=${typeof v === "object" ? JSON.stringify(v) : v}`);
+    const filhos = Array.isArray(x.steps) ? ` [${(x.steps as Record<string, unknown>[]).map(fmt).join(" | ")}]` : "";
+    return partes.join(" ") + filhos;
+  };
+  return `  ✓ ${e.type} ${e.name}: ${passos.length} passos\n` + passos.map((x) => "      " + fmt(x as Record<string, unknown>)).join("\n");
+}
+
 const erros: string[] = [];
+const retornos: Record<string, unknown>[] = [];
 if (p.criar.length) {
   const criados = await api("POST", "/events/bulk", p.criar);
+  retornos.push(...(criados ?? []));
   for (const e of criados ?? []) if (e.push_errors?.length) erros.push(`${e.name}: ${JSON.stringify(e.push_errors)}`);
 }
 for (const { id, evento } of p.atualizar) {
   const e = await api("PUT", `/events/${id}`, evento);
+  retornos.push(e);
   if (e?.push_errors?.length) erros.push(`${e.name}: ${JSON.stringify(e.push_errors)}`);
 }
 if (p.apagar.length) await api("PUT", "/events/bulk-delete", p.apagar.map((e) => ({ id: e.id })));
+if (process.argv.includes("--detalhar")) for (const e of retornos) console.log(resumoEstrutura(e as never));
 if (erros.length) { console.error("Avisos do intervals.icu:\n" + erros.join("\n")); }
 console.log("Sincronização concluída.");

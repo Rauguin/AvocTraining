@@ -11,7 +11,7 @@
     "validar": "tsx scripts/validar.ts",
     "fase0": "tsx scripts/gerar-fase0.ts",
     "fit": "tsx scripts/gerar-fit.ts",
-    "sync": "tsx scripts/sync-intervals.ts"
+    "sync": "tsx scripts/sync-intervals.ts --detalhar"
   },
   "dependencies": {
     "@garmin/fitsdk": "21.222.0",
