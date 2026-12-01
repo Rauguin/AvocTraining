@@ -30,10 +30,43 @@ describe("sincronização com intervals.icu", () => {
       { id: 2, external_id: PREFIXO + "2026-12-05-corrida-removida", start_date_local: "2026-12-05T00:00:00" },
       { id: 3, external_id: null, start_date_local: "2026-12-05T00:00:00", name: "Treino criado à mão" },
       { id: 4, external_id: PREFIXO + "2026-11-20-velho", start_date_local: "2026-11-20T00:00:00" },
+      { id: 5, external_id: PREFIXO + "2026-11-28-corrida-passado", start_date_local: "2026-11-28T00:00:00", name: "Outro nome" },
     ], "2026-12-01");
     expect(r.atualizar.map((a) => a.id)).toEqual([1]);
     expect(r.criar.map((e) => e.name)).toEqual(["Rolo", "Nado"]);
     expect(r.apagar.map((e) => e.id)).toEqual([2]);
+  });
+});
+
+describe("mudança de data", () => {
+  const passos = [{ tipo: "ativo", duracao: { tempo: 600 } }];
+  const um = (data: string) => plano([{ id: "x", data, titulo: "X", esporte: "corrida", passos }]);
+  const ev = (id: number, data: string) => ({ id, external_id: PREFIXO + "x", start_date_local: `${data}T00:00:00`, name: "X", type: "Run", indoor: false, description: "Main Set\n- Principal 10m" });
+  it("do passado para o futuro: atualiza o mesmo evento, sem duplicar", () => {
+    const r = planejarSync(um("2026-12-05"), [ev(7, "2026-11-28")], "2026-12-01");
+    expect(r.criar).toEqual([]);
+    expect(r.apagar).toEqual([]);
+    expect(r.atualizar).toHaveLength(1);
+    expect(r.atualizar[0]).toMatchObject({ id: 7, evento: { start_date_local: "2026-12-05T00:00:00" } });
+  });
+  it("do futuro para o passado: o evento vai junto, não fica órfão nem é apagado", () => {
+    const r = planejarSync(um("2026-11-29"), [ev(7, "2026-12-05")], "2026-12-01");
+    expect(r.criar).toEqual([]);
+    expect(r.apagar).toEqual([]);
+    expect(r.atualizar[0]).toMatchObject({ id: 7, evento: { start_date_local: "2026-11-29T00:00:00" } });
+  });
+  it("entre datas futuras: atualiza", () => {
+    const r = planejarSync(um("2026-12-06"), [ev(7, "2026-12-03")], "2026-12-01");
+    expect([r.criar.length, r.atualizar.length, r.apagar.length]).toEqual([0, 1, 0]);
+  });
+  it("duplicado com o mesmo external_id: fica o da data certa, o outro futuro sai", () => {
+    const r = planejarSync(um("2026-12-05"), [ev(7, "2026-12-03"), ev(8, "2026-12-05"), ev(9, "2026-11-20")], "2026-12-01");
+    expect(r.atualizar).toEqual([]);
+    expect(r.apagar.map((e) => e.id)).toEqual([7]);
+  });
+  it("treino e evento no passado: nada acontece", () => {
+    const r = planejarSync(um("2026-11-20"), [{ ...ev(7, "2026-11-20"), name: "Antigo" }], "2026-12-01");
+    expect(r).toEqual({ criar: [], atualizar: [], apagar: [] });
   });
 });
 

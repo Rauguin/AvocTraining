@@ -6,6 +6,7 @@ App web (PWA) para ver os treinos da semana no iPhone, marcar como feito e baixa
 
 - Responder em português do Brasil.
 - Ao receber a descrição de um treino: propor a estrutura em passos, com durações e alvos; apontar o que ficou ambíguo; só gravar depois do "ok" do usuário.
+- `data/plano.json` tem formato canônico: a saída de `JSON.stringify(plano, null, 2)` mais uma linha final (`serializarPlano` em `src/dados/formato.ts`). Depois de editar, regrave nesse formato; `npm test` falha se o arquivo sair dele.
 - Ao gravar: editar `data/plano.json`, manter ids estáveis, rodar `npm run validar` (esquema + FIT) e `npm test` (inclui a ida e volta FIT de cada treino do plano), e só então fazer commit.
 - Nunca apagar ou renomear o id de um treino passado: o histórico de marcações depende dele.
 - Só aceitar treinos de corrida, natação e ciclismo. Se o usuário pedir outro esporte, avisar que está fora do escopo deste plano.
@@ -40,7 +41,7 @@ Esquema completo em `src/dados/esquema.ts` (Zod). Resumo:
 
 ## Envio ao relógio
 
-O app do Garmin Connect no iPhone trata o `.fit` como percurso e o site do Connect só importa atividades (testado em 30/11/2026). Por isso os treinos vão ao relógio pelo intervals.icu: `src/intervals/sync.ts` sobe cada treino (o nosso FIT em base64, `external_id` = `avoc-` + id) e o intervals.icu repassa ao Garmin Connect os próximos ~7 dias. Só treinos de hoje em diante são criados, atualizados ou apagados; exemplos não sobem.
+O app do Garmin Connect no iPhone trata o `.fit` como percurso e o site do Connect só importa atividades (testado em 30/11/2026). Por isso os treinos vão ao relógio pelo intervals.icu: `src/intervals/sync.ts` sobe cada treino (o nosso FIT em base64, `external_id` = `avoc-` + id) e o intervals.icu repassa ao Garmin Connect os próximos ~7 dias. Só treinos de hoje em diante são criados; exemplos não sobem. Treino que muda de data leva o mesmo evento junto (nunca nasce um segundo com o mesmo `external_id`); evento que já passou e não foi movido nunca é tocado.
 
 ## Feito (v2): o que foi executado
 

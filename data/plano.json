@@ -14,7 +14,16 @@
       "titulo": "Rodagem 6 km",
       "resumo": "Corrida contínua, livre",
       "passos": [
-        { "tipo": "ativo", "nome": "Rodagem", "duracao": { "distancia": 6000 }, "alvo": { "tipo": "livre" } }
+        {
+          "tipo": "ativo",
+          "nome": "Rodagem",
+          "duracao": {
+            "distancia": 6000
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
       ]
     },
     {
@@ -26,7 +35,16 @@
       "resumo": "Rua ou rolo, como preferir",
       "observacoes": "Se for no rolo, pode abrir no relógio como bike de rua mesmo.",
       "passos": [
-        { "tipo": "ativo", "nome": "Livre", "duracao": { "tempo": 5400 }, "alvo": { "tipo": "livre" } }
+        {
+          "tipo": "ativo",
+          "nome": "Livre",
+          "duracao": {
+            "tempo": 5400
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
       ]
     },
     {
@@ -37,9 +55,37 @@
       "resumo": "1 km trote, 4 km ritmado, 1 km trote",
       "observacoes": "Ritmado por PSE, com referência de Z2/Z3, até os novos testes.",
       "passos": [
-        { "tipo": "aquecimento", "nome": "Trote", "duracao": { "distancia": 1000 }, "alvo": { "tipo": "livre" } },
-        { "tipo": "ativo", "nome": "Ritmado", "duracao": { "distancia": 4000 }, "alvo": { "tipo": "livre" }, "nota": "PSE, referência Z2/Z3" },
-        { "tipo": "desaquecimento", "nome": "Trote", "duracao": { "distancia": 1000 }, "alvo": { "tipo": "livre" } }
+        {
+          "tipo": "aquecimento",
+          "nome": "Trote",
+          "duracao": {
+            "distancia": 1000
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        },
+        {
+          "tipo": "ativo",
+          "nome": "Ritmado",
+          "duracao": {
+            "distancia": 4000
+          },
+          "alvo": {
+            "tipo": "livre"
+          },
+          "nota": "PSE, referência Z2/Z3"
+        },
+        {
+          "tipo": "desaquecimento",
+          "nome": "Trote",
+          "duracao": {
+            "distancia": 1000
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
       ]
     },
     {
@@ -51,15 +97,53 @@
       "resumo": "Rolo: 3 blocos de 20 min com 5 min leve entre eles",
       "observacoes": "Ritmado por PSE até o teste de FTP.",
       "passos": [
-        { "tipo": "aquecimento", "nome": "Leve", "duracao": { "tempo": 600 }, "alvo": { "tipo": "livre" } },
         {
-          "tipo": "repeticao", "vezes": 3,
+          "tipo": "aquecimento",
+          "nome": "Leve",
+          "duracao": {
+            "tempo": 600
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        },
+        {
+          "tipo": "repeticao",
+          "vezes": 3,
           "passos": [
-            { "tipo": "ativo", "nome": "Ritmado", "duracao": { "tempo": 1200 }, "alvo": { "tipo": "livre" }, "nota": "PSE" },
-            { "tipo": "recuperacao", "nome": "Leve", "duracao": { "tempo": 300 }, "alvo": { "tipo": "livre" } }
+            {
+              "tipo": "ativo",
+              "nome": "Ritmado",
+              "duracao": {
+                "tempo": 1200
+              },
+              "alvo": {
+                "tipo": "livre"
+              },
+              "nota": "PSE"
+            },
+            {
+              "tipo": "recuperacao",
+              "nome": "Leve",
+              "duracao": {
+                "tempo": 300
+              },
+              "alvo": {
+                "tipo": "livre"
+              }
+            }
           ]
         },
-        { "tipo": "desaquecimento", "nome": "Leve", "duracao": { "tempo": 600 }, "alvo": { "tipo": "livre" } }
+        {
+          "tipo": "desaquecimento",
+          "nome": "Leve",
+          "duracao": {
+            "tempo": 600
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
       ]
     },
     {
@@ -67,22 +151,46 @@
       "data": "2026-12-05",
       "esporte": "bike",
       "ambiente": "rua",
-      "combinado": { "grupo": "2026-12-05-t2", "ordem": 1 },
+      "combinado": {
+        "grupo": "2026-12-05-t2",
+        "ordem": 1
+      },
       "titulo": "T2: bike 90 min livre",
       "resumo": "Primeira parte do T2",
       "passos": [
-        { "tipo": "ativo", "nome": "Livre", "duracao": { "tempo": 5400 }, "alvo": { "tipo": "livre" } }
+        {
+          "tipo": "ativo",
+          "nome": "Livre",
+          "duracao": {
+            "tempo": 5400
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
       ]
     },
     {
       "id": "2026-12-05-corrida-t2-4km",
       "data": "2026-12-05",
       "esporte": "corrida",
-      "combinado": { "grupo": "2026-12-05-t2", "ordem": 2 },
+      "combinado": {
+        "grupo": "2026-12-05-t2",
+        "ordem": 2
+      },
       "titulo": "T2: corrida 4 km livre",
       "resumo": "Logo depois da bike",
       "passos": [
-        { "tipo": "ativo", "nome": "Livre", "duracao": { "distancia": 4000 }, "alvo": { "tipo": "livre" } }
+        {
+          "tipo": "ativo",
+          "nome": "Livre",
+          "duracao": {
+            "distancia": 4000
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
       ]
     }
   ]
