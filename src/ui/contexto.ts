@@ -1,6 +1,10 @@
 import type { Plano, Treino } from "../dados/esquema";
 import type { Marcacoes, Armazem } from "../estado/marcacoes";
 import type { InicioSemana } from "../semana/datas";
+import type { Atividade, Feito } from "../feito/esquema";
+import { situacaoDoTreino, type Situacao } from "../feito/situacao";
+
+export type EstadoSync = { fase: "parado" | "sincronizando" | "erro"; msg?: string };
 
 export interface Contexto {
   plano: Plano;
@@ -12,6 +16,17 @@ export interface Contexto {
   porId: Map<string, Treino>;
   /** treinos de uma data, com partes de combinado em ordem */
   doDia: (data: string) => Treino[];
+  /** resumo do executado (feito.json); vazio quando ainda não há sync */
+  feito: Feito;
+  /** atividade pareada com o treino, se houver */
+  atividadeDe: (treinoId: string) => Atividade | undefined;
+  /** atividades do dia sem treino no plano */
+  extrasDoDia: (data: string) => Atividade[];
+  atividadesDoDia: (data: string) => Atividade[];
+  /** estado final do treino: marcação manual OU atividade pareada */
+  situacao: (t: Treino) => Situacao;
+  sync: EstadoSync;
+  sincronizar: () => Promise<void>;
   redesenhar: () => void;
   aviso: (msg: string) => void;
 }
@@ -35,4 +50,24 @@ export function indexar(plano: Plano) {
     l.sort((a, b) => { const [a1, a2] = chave(a), [b1, b2] = chave(b); return a1 - b1 || a2 - b2; });
   }
   return { porId, doDia: (d: string) => porData.get(d) ?? [] };
+}
+
+export function indexarFeito(feito: Feito, porId: Map<string, Treino>) {
+  const porTreino = new Map<string, Atividade>();
+  const porData = new Map<string, Atividade[]>();
+  for (const a of feito.atividades) {
+    // treino que saiu do plano: a atividade volta a ser "extra"
+    if (a.treino && porId.has(a.treino) && !porTreino.has(a.treino)) porTreino.set(a.treino, a);
+    porData.set(a.data, [...(porData.get(a.data) ?? []), a]);
+  }
+  const atividadesDoDia = (d: string) => porData.get(d) ?? [];
+  return {
+    atividadeDe: (id: string) => porTreino.get(id),
+    atividadesDoDia,
+    extrasDoDia: (d: string) => atividadesDoDia(d).filter((a) => !a.treino || porTreino.get(a.treino) !== a),
+  };
+}
+
+export function fazerSituacao(ctx: Pick<Contexto, "atividadeDe" | "marcacoes" | "hoje">) {
+  return (t: Treino) => situacaoDoTreino(t, ctx.atividadeDe(t.id), ctx.marcacoes.feito(t.id), ctx.hoje());
 }

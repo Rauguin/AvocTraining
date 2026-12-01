@@ -1,5 +1,7 @@
 import { diasDaSemana, inicioDaSemana, intervaloSemana, situacaoDaSemana, somarDias, nomeDiaCurto, dataCurta } from "../semana/datas";
-import { totaisPorEsporte, textoTotais } from "../semana/resumo";
+import { totaisPorEsporte, textoTotais, type Totais } from "../semana/resumo";
+import type { Esporte } from "../dados/esquema";
+import { linhaExtra } from "./feito";
 import type { Treino } from "../dados/esquema";
 import type { Contexto } from "./contexto";
 import { h, svg } from "./dom";
@@ -15,7 +17,8 @@ export function telaSemana(ctx: Contexto, dataRef?: string): HTMLElement {
   const inicio = inicioDaSemana(dataRef ?? hoje, ctx.inicio());
   const situacao = situacaoDaSemana(inicio, hoje, ctx.inicio());
   const treinos = treinosDaSemana(ctx, inicio);
-  const feitos = treinos.filter((t) => ctx.marcacoes.feito(t.id)).length;
+  const situacoes = treinos.map((t) => ctx.situacao(t));
+  const feitos = situacoes.filter((s) => s.feito).length;
 
   const rotulo = situacao === "atual" ? "Esta semana" : situacao === "passada" ? "Semana passada" : "Previsão";
   const anterior = somarDias(inicio, -7), proxima = somarDias(inicio, 7);
@@ -35,18 +38,35 @@ export function telaSemana(ctx: Contexto, dataRef?: string): HTMLElement {
             h("strong", {}, `${feitos} de ${treinos.length}`), situacao === "futura" ? " planejados" : " feitos",
             situacao !== "atual" ? h("a", { class: "link-hoje", href: "#/" }, "Hoje") : null,
           ),
-          segmentos(treinos.map((t) => ctx.marcacoes.feito(t.id))),
+          segmentos(situacoes),
         )
       : situacao !== "atual" ? h("div", { class: "progresso" }, h("div", { class: "progresso-texto" }, h("a", { class: "link-hoje", href: "#/" }, "Voltar para hoje"))) : null,
   );
 
+  // volume por esporte: feito × planejado (o feito soma todas as atividades da semana, pareadas ou extras)
   const resumo = totaisPorEsporte(treinos);
-  const chips = resumo.size
-    ? h("ul", { class: "resumo-esportes", "aria-label": "Resumo por esporte" },
-        [...resumo].map(([esp, tot]) => h("li", { class: `chip esporte-${esp}` },
-          svg(ICONE_ESPORTE[esp]),
-          h("span", {}, h("span", { class: "sr" }, NOME_ESPORTE[esp] + ": "), textoTotais(tot, esp) || `${tot.qtd}×`),
-        )))
+  const executado = new Map<Esporte, Totais>();
+  for (const a of diasDaSemana(inicio).flatMap((d) => ctx.atividadesDoDia(d))) {
+    if (a.esporte === "outro") continue;
+    const acc = executado.get(a.esporte) ?? { segundos: 0, metros: 0, temAberto: false };
+    acc.segundos += a.duracao ?? 0; acc.metros += a.distancia ?? 0;
+    executado.set(a.esporte, acc);
+  }
+  const esportes = [...new Set<Esporte>([...resumo.keys(), ...executado.keys()])];
+  const chips = esportes.length
+    ? h("ul", { class: "resumo-esportes", "aria-label": executado.size ? "Volume por esporte: feito de planejado" : "Resumo por esporte" },
+        esportes.map((esp) => {
+          const plan = resumo.get(esp), ex = executado.get(esp);
+          const txtPlan = plan ? textoTotais(plan, esp) || `${plan.qtd}×` : "";
+          const txtEx = ex ? textoTotais(ex, esp) : "";
+          return h("li", { class: `chip esporte-${esp}` },
+            svg(ICONE_ESPORTE[esp]),
+            h("span", { class: "chip-texto" }, h("span", { class: "sr" }, NOME_ESPORTE[esp] + ": "),
+              executado.size
+                ? [h("strong", {}, txtEx || "0"), h("span", { class: "chip-plan" }, txtPlan ? ` de ${txtPlan}` : " extra")]
+                : txtPlan),
+          );
+        }))
     : null;
 
   const aviso = situacao === "futura" && treinos.length
@@ -63,8 +83,9 @@ export function telaSemana(ctx: Contexto, dataRef?: string): HTMLElement {
   const dias = h("ol", { class: "dias" },
     diasDaSemana(inicio).map((d) => {
       const lista = ctx.doDia(d);
+      const extras = ctx.extrasDoDia(d);
       const ehHoje = d === hoje;
-      return h("li", { class: "dia" + (ehHoje ? " dia-hoje" : "") + (lista.length ? "" : " dia-descanso"), id: `dia-${d}` },
+      return h("li", { class: "dia" + (ehHoje ? " dia-hoje" : "") + (lista.length || extras.length ? "" : " dia-descanso"), id: `dia-${d}` },
         h("div", { class: "dia-cab" },
           h("span", { class: "dia-nome" }, nomeDiaCurto(d)),
           h("span", { class: "dia-data" }, dataCurta(d)),
@@ -77,10 +98,12 @@ export function telaSemana(ctx: Contexto, dataRef?: string): HTMLElement {
                     h("div", { class: "combinado-cab" }, nomeCombinado(b)),
                     h("ol", { class: "lista-treinos" }, b.map((t) => linhaTreino(ctx, t))))
                 : linhaTreino(ctx, b)))
-          : h("p", { class: "descanso" }, "Descanso"),
+          : extras.length ? null : h("p", { class: "descanso" }, "Descanso"),
+        extras.length ? h("ul", { class: "extras", "aria-label": "Atividades fora do plano" }, extras.map(linhaExtra)) : null,
       );
     }),
   );
 
-  return h("main", { class: "tela" }, cab, chips, aviso, vazio, treinos.length ? dias : null);
+  const temExtras = diasDaSemana(inicio).some((d) => ctx.extrasDoDia(d).length);
+  return h("main", { class: "tela" }, cab, chips, aviso, temExtras ? null : vazio, treinos.length || temExtras ? dias : null);
 }

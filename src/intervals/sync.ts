@@ -19,6 +19,9 @@ export interface EventoIcu {
   start_date_local: string;
   name?: string | null;
   category?: string;
+  description?: string | null;
+  type?: string | null;
+  indoor?: boolean | null;
 }
 
 export interface EventoNovo {
@@ -55,6 +58,14 @@ export function paraEvento(t: Treino, piscinaPadrao = 25): EventoNovo {
   };
 }
 
+const norm = (t: string | null | undefined) => (t ?? "").replace(/\r/g, "").trim();
+function igual(atual: EventoIcu, novo: EventoNovo): boolean {
+  if (atual.description === undefined) return false; // listagem sem os campos: não dá para comparar
+  return atual.start_date_local.slice(0, 10) === novo.start_date_local.slice(0, 10)
+    && atual.name === novo.name && atual.type === novo.type
+    && !!atual.indoor === novo.indoor && norm(atual.description) === norm(novo.description);
+}
+
 /** Decide o que criar, atualizar e apagar, a partir de hoje. */
 export function planejarSync(plano: Plano, existentes: EventoIcu[], hoje: string): PlanoSync {
   const alvo = plano.treinos.filter((t) => !t.exemplo && t.data >= hoje);
@@ -68,7 +79,10 @@ export function planejarSync(plano: Plano, existentes: EventoIcu[], hoje: string
     const ev = paraEvento(t, plano.config.piscinaPadrao);
     vistos.add(ev.external_id);
     const atual = nossos.get(ev.external_id);
-    if (atual) r.atualizar.push({ id: atual.id, evento: ev });
+    if (atual) {
+      // só reenvia o que mudou: cada atualização faz o intervals.icu mandar o treino de novo ao Garmin
+      if (!igual(atual, ev)) r.atualizar.push({ id: atual.id, evento: ev });
+    }
     else r.criar.push(ev);
   }
   for (const [ext, e] of nossos) if (!vistos.has(ext)) r.apagar.push(e);

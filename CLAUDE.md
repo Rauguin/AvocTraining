@@ -19,6 +19,7 @@ App web (PWA) para ver os treinos da semana no iPhone, marcar como feito e baixa
 
 Esquema completo em `src/dados/esquema.ts` (Zod). Resumo:
 
+- Treino: campo opcional `atividade` (id da atividade no intervals.icu, ex.: `i216891402`) corrige à mão o pareamento com o executado.
 - Treino: `id` (minúsculas, números e hífen; padrão `AAAA-MM-DD-esporte-descricao`), `data`, `esporte` (`corrida` | `natacao` | `bike`), `titulo`, `resumo?`, `observacoes?`, `combinado?`, `passos`.
   - Bike: `ambiente` obrigatório (`rua` | `rolo`). Natação: `piscina?` (herda `config.piscinaPadrao`).
 - Passo: `tipo` (`aquecimento` | `ativo` | `tiro` | `recuperacao` | `descanso` | `desaquecimento`), `nome?`, `duracao`, `alvo?`, `equipamento?` (natação), `nota?`.
@@ -34,13 +35,24 @@ Esquema completo em `src/dados/esquema.ts` (Zod). Resumo:
 - `npm run validar`: valida `data/plano.json` e gera o FIT de cada treino.
 - `npm run fase0`: gera os `.fit` de teste em `fase0/`.
 - `npm run sync`: envia os treinos de hoje em diante ao intervals.icu (precisa de `INTERVALS_API_KEY`; `-- --teste` só mostra o que faria). Roda sozinho no GitHub Actions a cada push, com o segredo `INTERVALS_API_KEY` do repositório.
+- `npm run feito`: baixa do intervals.icu o resumo do executado e grava `data/feito.json` (fora do git; precisa de `INTERVALS_API_KEY`). O deploy roda isso antes do build.
 - `npm run build`: build de produção em `dist/` (o deploy roda no GitHub Actions a cada push na `main`).
 
 ## Envio ao relógio
 
 O app do Garmin Connect no iPhone trata o `.fit` como percurso e o site do Connect só importa atividades (testado em 30/11/2026). Por isso os treinos vão ao relógio pelo intervals.icu: `src/intervals/sync.ts` sobe cada treino (o nosso FIT em base64, `external_id` = `avoc-` + id) e o intervals.icu repassa ao Garmin Connect os próximos ~7 dias. Só treinos de hoje em diante são criados, atualizados ou apagados; exemplos não sobem.
 
+## Feito (v2): o que foi executado
+
+- O deploy roda a cada push, por disparo manual e **a cada 30 minutos** (`schedule`). Ele gera `feito.json` com `npm run feito` e publica ao lado de `plano.json`. O arquivo nunca entra no git.
+- **`feito.json` é público.** Só sai resumo por atividade: data, esporte, duração, distância, velocidade média, potência média, FC média, cadência, carga, intensidade, aderência; mais CTL/ATL por dia e eFTP da bike. **Nunca publicar**: GPS, mapa, nome da atividade, hora de início, peso, sono, FC de repouso, HRV. O filtro fica em `src/feito/montar.ts` (cada campo é copiado à mão) e tem teste em `tests/feito.test.ts`; campo novo só entra com o ok do usuário.
+- Pareamento treino ↔ atividade (`src/feito/parear.ts`): campo `atividade` do treino (correção manual, id da atividade no intervals.icu) › pareamento do intervals.icu pelo evento `avoc-<id>` › mesma data e esporte. Atividade sem treino aparece como "extra".
+- % de feito (`src/feito/aderencia.ts`): pela carga quando há carga planejada; senão pela distância (treino só por distância) ou duração (só por tempo); treino misto ou com botão lap fica sem %.
+- No app, feito = marcação manual OU atividade pareada; o sync nunca desfaz a manual.
+- O agendamento do GitHub pode atrasar alguns minutos e, em repositório público, é desligado após 60 dias sem commits. Se o "dados de" parar de andar, um commit qualquer (ou Actions › Deploy › Enable) religa.
+- VO2max é digitado em Ajustes e fica só no aparelho (entra no backup). O token do GitHub do sync imediato também fica só no aparelho e não entra no backup.
+
 ## Estrutura
 
 - `src/dados`: esquema e tipos. `src/semana`: datas (fuso UTC-3) e totais. `src/estado`: marcações em localStorage e backup. `src/fit`: conversão treino → FIT. `src/ui`: telas (`tema.ts`: tema terminal escuro, o padrão, ou claro; a preferência fica em `treinos:prefs:v1` e é aplicada em `index.html` antes da primeira pintura; cores em `src/estilo.css`). `src/sw.js`: service worker (o build injeta a lista de arquivos).
-- `data/plano.json` é lido em tempo de execução (`plano.json` no site), com rede primeiro e cache como reserva offline.
+- `data/plano.json` e `feito.json` são lidos em tempo de execução, com rede primeiro e cache como reserva offline.

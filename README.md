@@ -8,8 +8,16 @@ npm run dev        # http://localhost:5173
 npm test
 npm run validar    # valida data/plano.json
 npm run fase0      # arquivos de teste de importação em fase0/
+npm run feito      # resumo do executado (precisa de INTERVALS_API_KEY)
 npm run build
 ```
+
+## Versão 2
+
+- **Sync com o Garmin**: a cada 30 minutos o GitHub Actions lê as atividades no intervals.icu e publica `feito.json`. O app marca o treino como feito sozinho e mostra o % do planejado.
+- **Planejado × feito** na tela do treino, aba **forma** (condição, fadiga, forma, carga, VO2max manual, eFTP) e tema terminal com botão dia/noite.
+- `feito.json` é público e só leva resumo: nada de GPS, nome da atividade, hora de início, peso, sono ou HRV. Ele não entra no git.
+- Sync imediato (opcional): em Ajustes, um token fine-grained do GitHub só deste repositório, com Actions: escrita, faz o botão sync disparar a atualização.
 
 ## Publicar no GitHub Pages
 
