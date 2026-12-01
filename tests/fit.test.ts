@@ -85,6 +85,10 @@ describe("corrida", () => {
     const { passos } = conferir(treino({ esporte: "corrida", passos: [{ tipo: "ativo", duracao: { tempo: 2400 }, alvo: { tipo: "fc", zona: 2 } }] }));
     expect(passos[0]).toMatchObject({ targetType: "heartRate", targetValue: 2 });
   });
+  it("faixa de zonas de FC: FIT não tem, vai livre com a faixa nas notas", () => {
+    const { passos } = conferir(treino({ esporte: "corrida", passos: [{ tipo: "ativo", duracao: { distancia: 4000 }, alvo: { tipo: "fc", zona: 2, ateZona: 3 } }] }));
+    expect(passos[0]).toMatchObject({ targetType: "open", notes: "FC Z2-Z3" });
+  });
   it("FC em bpm (+100)", () => {
     const { passos } = conferir(treino({ esporte: "corrida", passos: [{ tipo: "ativo", duracao: { tempo: 2400 }, alvo: { tipo: "fc", de: 125, ate: 145 } }] }));
     expect(passos[0]).toMatchObject({ targetType: "heartRate", targetValue: 0, customTargetValueLow: 225, customTargetValueHigh: 245 });

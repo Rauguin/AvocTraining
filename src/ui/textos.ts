@@ -23,9 +23,11 @@ export function textoAlvo(a: Alvo | undefined): string {
   if (!a || a.tipo === "livre") return "";
   switch (a.tipo) {
     case "ritmo": return `${a.de}–${a.ate} /km`;
-    case "fc": return "zona" in a ? `FC zona ${a.zona}` : `FC ${a.de}–${a.ate} bpm`;
+    case "fc":
+      if ("zona" in a) return a.ateZona && a.ateZona !== a.zona ? `FC zonas ${a.zona}–${a.ateZona}` : `FC zona ${a.zona}`;
+      return `FC ${a.de}–${a.ate} bpm`;
     case "potencia":
-      if ("zona" in a) return `potência zona ${a.zona}`;
+      if ("zona" in a) return a.ateZona && a.ateZona !== a.zona ? `potência zonas ${a.zona}–${a.ateZona}` : `potência zona ${a.zona}`;
       return a.unidade === "watts" ? `${a.de}–${a.ate} W` : `${a.de}–${a.ate}% FTP`;
     case "cadencia": return `${a.de}–${a.ate} rpm`;
     case "nado": return ESTILO[a.estilo];

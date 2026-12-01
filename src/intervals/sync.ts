@@ -5,10 +5,11 @@
  * Regras:
  * - Só treinos de hoje em diante (o passado nunca é tocado).
  * - Treinos com "exemplo": true não sobem.
+ * - O treino vai como texto de treino do intervals.icu (alvos absolutos, passo livre sem alvo).
  * - Cada evento leva external_id = PREFIXO + id do treino; só esses são alterados ou apagados.
  */
 import type { Plano, Treino } from "../dados/esquema";
-import { treinoParaFit, nomeArquivo } from "../fit/converter";
+import { treinoParaTextoIcu } from "./texto";
 
 export const PREFIXO = "avoc-";
 
@@ -27,8 +28,7 @@ export interface EventoNovo {
   indoor: boolean;
   name: string;
   external_id: string;
-  filename: string;
-  file_contents_base64: string;
+  description: string;
 }
 
 export interface PlanoSync {
@@ -43,13 +43,7 @@ const TIPO: Record<Treino["esporte"], (t: Treino) => EventoNovo["type"]> = {
   bike: (t) => (t.esporte === "bike" && t.ambiente === "rolo" ? "VirtualRide" : "Ride"),
 };
 
-function base64(bytes: Uint8Array): string {
-  let s = "";
-  for (const b of bytes) s += String.fromCharCode(b);
-  return btoa(s);
-}
-
-export function paraEvento(t: Treino, piscinaPadrao: number): EventoNovo {
+export function paraEvento(t: Treino, piscinaPadrao = 25): EventoNovo {
   return {
     category: "WORKOUT",
     start_date_local: `${t.data}T00:00:00`,
@@ -57,9 +51,7 @@ export function paraEvento(t: Treino, piscinaPadrao: number): EventoNovo {
     indoor: t.esporte === "bike" && t.ambiente === "rolo",
     name: t.titulo,
     external_id: PREFIXO + t.id,
-    filename: nomeArquivo(t),
-    // data fixa: o mesmo treino gera sempre o mesmo arquivo
-    file_contents_base64: base64(treinoParaFit(t, piscinaPadrao, new Date(`${t.data}T00:00:00Z`))),
+    description: treinoParaTextoIcu(t, piscinaPadrao),
   };
 }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { planejarSync, paraEvento, PREFIXO } from "../src/intervals/sync";
-import { lerFit } from "../src/fit/ler";
-import { plano } from "./util";
+import { treinoParaTextoIcu } from "../src/intervals/texto";
+import { plano, treino } from "./util";
 
 const passo = [{ tipo: "ativo", duracao: { tempo: 600 } }];
 const p = plano([
@@ -13,15 +13,10 @@ const p = plano([
 ]);
 
 describe("sincronização com intervals.icu", () => {
-  it("converte treino em evento com FIT válido", () => {
+  it("converte treino em evento", () => {
     const e = paraEvento(p.treinos[2], 25);
-    expect(e).toMatchObject({ category: "WORKOUT", type: "VirtualRide", indoor: true, start_date_local: "2026-12-02T00:00:00", external_id: PREFIXO + "2026-12-02-bike-rolo" });
-    const f = lerFit(Uint8Array.from(atob(e.file_contents_base64), (c) => c.charCodeAt(0)));
-    expect(f.integro).toBe(true);
+    expect(e).toMatchObject({ category: "WORKOUT", type: "VirtualRide", indoor: true, start_date_local: "2026-12-02T00:00:00", external_id: PREFIXO + "2026-12-02-bike-rolo", description: "Main Set\n- Principal 10m" });
     expect(paraEvento(p.treinos[3], 25).type).toBe("Swim");
-  });
-  it("arquivo é estável (mesmo treino, mesmo conteúdo)", () => {
-    expect(paraEvento(p.treinos[1], 25).file_contents_base64).toBe(paraEvento(p.treinos[1], 25).file_contents_base64);
   });
   it("cria só de hoje em diante e ignora exemplos", () => {
     const r = planejarSync(p, [], "2026-12-01");
@@ -39,5 +34,44 @@ describe("sincronização com intervals.icu", () => {
     expect(r.atualizar.map((a) => a.id)).toEqual([1]);
     expect(r.criar.map((e) => e.name)).toEqual(["Rolo", "Nado"]);
     expect(r.apagar.map((e) => e.id)).toEqual([2]);
+  });
+});
+
+describe("texto de treino do intervals.icu", () => {
+  it("corrida com aquecimento, repetição com ritmo absoluto e desaquecimento", () => {
+    const t = treino({ esporte: "corrida", passos: [
+      { tipo: "aquecimento", duracao: { distancia: 1000 }, alvo: { tipo: "livre" } },
+      { tipo: "repeticao", vezes: 5, passos: [
+        { tipo: "tiro", nome: "Forte", duracao: { distancia: 1000 }, alvo: { tipo: "ritmo", de: "4:30", ate: "4:15" } },
+        { tipo: "recuperacao", nome: "Trote", duracao: { tempo: 90 } },
+      ] },
+      { tipo: "ativo", nome: "Ritmado", duracao: { distancia: 4000 }, alvo: { tipo: "fc", zona: 2, ateZona: 3 } },
+      { tipo: "desaquecimento", duracao: { distancia: 1500 }, alvo: { tipo: "fc", de: 120, ate: 140 } },
+    ] });
+    expect(treinoParaTextoIcu(t)).toBe([
+      "Warmup", "- Aquecimento 1km", "",
+      "Main Set 5x", "- Forte 1km 4:30/km-4:15/km Pace", "- Trote 1m30s", "",
+      "Main Set", "- Ritmado 4km Z2-Z3 HR", "",
+      "Cooldown", "- Desaquecimento 1.5km 120-140bpm HR",
+    ].join("\n"));
+  });
+  it("bike com watts, % FTP, zona, cadência e duração longa", () => {
+    const t = treino({ esporte: "bike", ambiente: "rolo", passos: [
+      { tipo: "aquecimento", duracao: { tempo: 600 }, alvo: { tipo: "potencia", zona: 2 } },
+      { tipo: "ativo", duracao: { tempo: 5400 }, alvo: { tipo: "potencia", unidade: "watts", de: 200, ate: 220 } },
+      { tipo: "ativo", duracao: { tempo: 3600 }, alvo: { tipo: "potencia", unidade: "ftp", de: 88, ate: 94 } },
+      { tipo: "desaquecimento", duracao: { tempo: 330 }, alvo: { tipo: "cadencia", de: 85, ate: 95 } },
+    ] });
+    expect(treinoParaTextoIcu(t)).toBe("Warmup\n- Aquecimento 10m Z2\n\nMain Set\n- Principal 1h30m 200-220w\n- Principal 1h 88-94%\n\nCooldown\n- Desaquecimento 5m30s 85-95rpm");
+  });
+  it("natação: piscina, metros, descanso e botão lap; nome sem números", () => {
+    const t = treino({ esporte: "natacao", piscina: 50, passos: [
+      { tipo: "repeticao", vezes: 4, passos: [
+        { tipo: "tiro", nome: "Crawl 100 forte", duracao: { distancia: 100 }, alvo: { tipo: "nado", estilo: "crawl" } },
+        { tipo: "descanso", duracao: { tempo: 20 } },
+      ] },
+      { tipo: "descanso", duracao: { botaoLap: true } },
+    ] });
+    expect(treinoParaTextoIcu(t)).toBe("Pool length: 50m\n\nMain Set 4x\n- Crawl forte 100mtr\n- Descanso 20s\n\nMain Set\n- Descanso press lap");
   });
 });

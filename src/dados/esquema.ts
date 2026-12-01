@@ -21,11 +21,11 @@ const Ritmo = z.object({
 }).strict();
 const Zona5 = z.number().int().min(1).max(5);
 const Fc = z.union([
-  z.object({ tipo: z.literal("fc"), zona: Zona5 }).strict(),
+  z.object({ tipo: z.literal("fc"), zona: Zona5, ateZona: Zona5.optional() }).strict(),
   z.object({ tipo: z.literal("fc"), de: z.number().int().min(40).max(230), ate: z.number().int().min(40).max(230) }).strict(),
 ]);
 const Potencia = z.union([
-  z.object({ tipo: z.literal("potencia"), zona: z.number().int().min(1).max(7) }).strict(),
+  z.object({ tipo: z.literal("potencia"), zona: z.number().int().min(1).max(7), ateZona: z.number().int().min(1).max(7).optional() }).strict(),
   z.object({ tipo: z.literal("potencia"), unidade: z.literal("watts"), de: z.number().int().min(1).max(2500), ate: z.number().int().min(1).max(2500) }).strict(),
   z.object({ tipo: z.literal("potencia"), unidade: z.literal("ftp"), de: z.number().int().min(1).max(300), ate: z.number().int().min(1).max(300) }).strict(),
 ]);
@@ -118,6 +118,8 @@ export const PlanoSchema = z.object({
         ctx.addIssue({ code: "custom", path: [...path, "equipamento"], message: "equipamento só existe na natação" });
       if (t.esporte === "natacao" && "distancia" in p.duracao && p.duracao.distancia % piscina !== 0)
         ctx.addIssue({ code: "custom", path: [...path, "duracao"], message: `${p.duracao.distancia} m não é múltiplo da piscina de ${piscina} m` });
+      if (p.alvo && "ateZona" in p.alvo && p.alvo.ateZona !== undefined && p.alvo.ateZona < p.alvo.zona)
+        ctx.addIssue({ code: "custom", path: [...path, "alvo"], message: "faixa de zonas com 'zona' maior que 'ateZona'" });
       if (p.alvo && "de" in p.alvo && p.alvo.tipo !== "ritmo" && p.alvo.de > p.alvo.ate)
         ctx.addIssue({ code: "custom", path: [...path, "alvo"], message: "faixa com 'de' maior que 'ate'" });
     };

@@ -30,10 +30,16 @@ function camposAlvo(alvo: Alvo | undefined): CamposPasso {
       return { targetType: "speed", targetValue: 0, customTargetValueLow: Math.min(a, b), customTargetValueHigh: Math.max(a, b) };
     }
     case "fc":
-      if ("zona" in alvo) return { targetType: "heartRate", targetValue: alvo.zona };
+      if ("zona" in alvo) {
+        if (alvo.ateZona && alvo.ateZona !== alvo.zona) return { targetType: "open" }; // FIT não tem faixa de zonas
+        return { targetType: "heartRate", targetValue: alvo.zona };
+      }
       return { targetType: "heartRate", targetValue: 0, customTargetValueLow: alvo.de + 100, customTargetValueHigh: alvo.ate + 100 };
     case "potencia":
-      if ("zona" in alvo) return { targetType: "power", targetValue: alvo.zona };
+      if ("zona" in alvo) {
+        if (alvo.ateZona && alvo.ateZona !== alvo.zona) return { targetType: "open" };
+        return { targetType: "power", targetValue: alvo.zona };
+      }
       if (alvo.unidade === "watts")
         return { targetType: "power", targetValue: 0, customTargetValueLow: alvo.de + 1000, customTargetValueHigh: alvo.ate + 1000 };
       return { targetType: "power", targetValue: 0, customTargetValueLow: alvo.de, customTargetValueHigh: alvo.ate };
@@ -63,7 +69,10 @@ export function passosFit(treino: Treino): CamposPasso[] {
       intensity: INTENSIDADE[p.tipo],
     };
     if (p.equipamento) c.equipment = EQUIPAMENTO_FIT[p.equipamento];
-    if (p.nota) c.notes = p.nota;
+    const faixa = p.alvo && "ateZona" in p.alvo && p.alvo.ateZona && p.alvo.ateZona !== p.alvo.zona
+      ? `${p.alvo.tipo === "fc" ? "FC" : "Potência"} Z${p.alvo.zona}-Z${p.alvo.ateZona}` : "";
+    const notas = [faixa, p.nota].filter(Boolean).join(" · ");
+    if (notas) c.notes = notas;
     return c;
   };
   for (const p of treino.passos) {
