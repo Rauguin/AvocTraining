@@ -4,6 +4,7 @@ dist/
 .DS_Store
 
 # dados pessoais: ficam só no computador
-PLANO.md
+PLANO*.md
+data/feito.json
 .env
 .env.*
