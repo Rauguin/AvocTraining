@@ -20,6 +20,16 @@ function versao(): string {
   } catch { return "dev"; }
 }
 
+/**
+ * O token do GitHub guardado no aparelho pode escrever no repositório, então a página só carrega
+ * código e estilo dos próprios arquivos e só fala com o próprio site e com a API do GitHub.
+ */
+const CSP = [
+  "default-src 'self'", "script-src 'self'", "style-src 'self'", "img-src 'self' data:", "font-src 'self'",
+  "connect-src 'self' https://api.github.com", "manifest-src 'self'", "worker-src 'self'",
+  "object-src 'none'", "base-uri 'self'", "form-action 'none'",
+].join("; ");
+
 function planoESw(): Plugin {
   return {
     name: "plano-e-sw",
@@ -32,12 +42,17 @@ function planoESw(): Plugin {
         } else next();
       });
     },
+    // CSP só no build: no `npm run dev` o Vite precisa de script embutido e websocket.
+    transformIndexHtml(html, ctx) {
+      if (ctx.server) return html;
+      return html.replace("<meta charset=\"UTF-8\" />", `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`);
+    },
     generateBundle(_opts, bundle) {
       const plano = readFileSync("data/plano.json", "utf8");
       this.emitFile({ type: "asset", fileName: "plano.json", source: plano });
       this.emitFile({ type: "asset", fileName: "feito.json", source: lerFeito() });
       const arquivos = Object.keys(bundle).filter((f) => !f.endsWith(".map"));
-      const publicos = ["manifest.webmanifest", "icone.svg", "apple-touch-icon.png", "icone-192.png", "icone-512.png"];
+      const publicos = ["inicial.css", "tema-inicial.js", "manifest.webmanifest", "icone.svg", "apple-touch-icon.png", "icone-192.png", "icone-512.png"];
       const lista = ["./", ...[...arquivos, ...publicos].filter((f) => f !== "plano.json" && f !== "feito.json").map((f) => "./" + f)];
       const hash = createHash("sha256").update(JSON.stringify(lista)).update(plano).digest("hex").slice(0, 12);
       const sw = readFileSync("src/sw.js", "utf8")
@@ -50,7 +65,7 @@ function planoESw(): Plugin {
 
 export default defineConfig({
   base: "./",
-  define: { __VERSAO__: JSON.stringify(`2.0.0 (${versao()})`) },
+  define: { __VERSAO__: JSON.stringify(`${JSON.parse(readFileSync("package.json", "utf8")).version} (${versao()})`) },
   plugins: [planoESw()],
   build: { target: "es2022", sourcemap: false },
 });

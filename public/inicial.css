@@ -1,0 +1,3 @@
+/* fundo antes do CSS do app carregar (arquivo próprio: a CSP não permite estilo embutido) */
+html { background: #000; }
+html[data-tema="claro"] { background: #e9f2e9; }

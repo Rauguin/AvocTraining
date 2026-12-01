@@ -7,7 +7,12 @@ import { fazerSituacao, indexar, indexarFeito, type Contexto } from "./ui/contex
 import { FEITO_VAZIO, lerFeito, type Feito } from "./feito/esquema";
 import { telaForma } from "./ui/forma";
 import { botaoSync } from "./ui/sync";
-import { dispararEAguardar, ErroSync, lerToken } from "./sync/github";
+import { aguardarCommit, dispararEAguardar, editarPlano, ErroSync, lerToken } from "./sync/github";
+import { telaExtra } from "./ui/extra";
+import { telaEditar } from "./ui/editar";
+import { aplicarEdicao, mensagemDoCommit, type Edicao } from "./edicao/aplicar";
+import { serializarPlano } from "./dados/formato";
+import { adicionarPendente, descartarPendentes, marcarErro, sobrepor } from "./estado/pendente";
 import { h, svg } from "./ui/dom";
 import { ICONE } from "./ui/icones";
 import { telaSemana } from "./ui/semana";
@@ -18,7 +23,7 @@ import { alternarTema, aplicarTema, temaSalvo } from "./ui/tema";
 
 const raiz = document.getElementById("app")!;
 
-async function carregarPlano(): Promise<{ plano: Plano } | { erro: string; detalhes?: string[] }> {
+async function carregarPlano(): Promise<{ plano: Plano; json: unknown } | { erro: string; detalhes?: string[] }> {
   let json: unknown;
   try {
     const r = await fetch(`${import.meta.env.BASE_URL}plano.json`, { cache: "no-cache" });
@@ -29,7 +34,7 @@ async function carregarPlano(): Promise<{ plano: Plano } | { erro: string; detal
   }
   const v = validarPlano(json);
   if (!v.ok) return { erro: "O arquivo de treinos (data/plano.json) tem erros:", detalhes: v.erros };
-  return { plano: v.plano };
+  return { plano: v.plano, json };
 }
 
 /** O resumo do executado é opcional: sem ele (ou com ele inválido) o app funciona como na v1. */
@@ -54,7 +59,7 @@ function abas(rota: string, hoje: string) {
     h("a", { href, class: "aba" + (ativo ? " ativa" : ""), "aria-current": ativo ? "page" : undefined },
       h("span", { class: "aba-n", "aria-hidden": "true" }, String(n)), nome);
   return h("nav", { class: "abas", "aria-label": "Navegação" },
-    item("#/", 1, "semana", rota === "" || rota.startsWith("semana") || rota.startsWith("treino")),
+    item("#/", 1, "semana", rota === "" || ["semana", "treino", "extra", "editar"].includes(rota)),
     item("#/historico", 2, "histórico", rota === "historico"),
     item("#/forma", 3, "forma", rota === "forma"),
     item("#/ajustes", 4, "ajustes", rota === "ajustes"),
@@ -100,12 +105,65 @@ async function iniciar() {
   } as Contexto;
   ctx.situacao = fazerSituacao(ctx);
 
-  /** Troca o plano e o feito em uso (na abertura e a cada sync). */
-  function usar(plano: Plano, feito: Feito) {
-    Object.assign(ctx, { plano, feito }, indexar(plano));
+  /** Troca o plano e o feito em uso (na abertura, a cada sync e a cada edição). */
+  let publicado = { json: r.json, plano: r.plano };
+  function usar(pub: { json: unknown; plano: Plano }, feito: Feito) {
+    publicado = pub;
+    // edições gravadas e ainda não publicadas ficam por cima do plano do site
+    const s = sobrepor(armazem, pub.json, pub.plano);
+    let json = pub.json;
+    for (const p of s.pendentes) { const a = aplicarEdicao(json, p.edicao); if (a.ok) json = a.json; }
+    Object.assign(ctx, { plano: s.plano, planoJson: json, pendentes: s.pendentes, feito }, indexar(s.plano));
     Object.assign(ctx, indexarFeito(feito, ctx.porId));
   }
-  usar(r.plano, feitoInicial);
+  ctx.pendenteDe = (id) => ctx.pendentes.find((p) => p.edicao.id === id);
+  ctx.temToken = () => !!lerToken(armazem);
+  ctx.descartarPendente = (id) => { descartarPendentes(armazem, id); usar(publicado, ctx.feito); desenhar(true); };
+  usar(publicado, feitoInicial);
+
+  async function recarregar(): Promise<Feito> {
+    const [novo, feito] = await Promise.all([carregarPlano(), carregarFeito()]);
+    if ("erro" in novo) throw new ErroSync("Sem conexão: não deu para recarregar os dados.");
+    usar(novo, feito);
+    return feito;
+  }
+
+  /**
+   * Grava uma edição: valida aqui, lê o plano fresco no GitHub, aplica nele, valida de novo e faz o commit.
+   * O commit dispara o deploy, que publica o site e manda o treino ao intervals.icu; o app acompanha em segundo plano.
+   */
+  ctx.gravarEdicao = async (e: Edicao) => {
+    const token = lerToken(armazem);
+    if (!token) throw new ErroSync("Falta o token do GitHub. Guarde um em Ajustes › edição pelo app.");
+    const travas = { feito: (id: string) => { const t = ctx.porId.get(id); return !!t && ctx.situacao(t).feito; } };
+    const local = aplicarEdicao(ctx.planoJson, e, travas);
+    if (!local.ok) throw new ErroSync(local.erros.join(" "));
+    // como no `npm run validar`: o treino editado tem de gerar um arquivo de treino válido
+    try {
+      const { treinoParaFit } = await import("./fit/converter");
+      treinoParaFit(local.plano.treinos.find((t) => t.id === e.id)!, local.plano.config.piscinaPadrao);
+    } catch { throw new ErroSync("O treino editado não gera um arquivo de treino válido. Avise o Claude."); }
+    const commit = await editarPlano(token, (texto) => {
+      const fresco = aplicarEdicao(JSON.parse(texto), e, travas);
+      if (!fresco.ok) throw new ErroSync(fresco.erros.join(" "));
+      const novo = serializarPlano(fresco.json);
+      if (novo === texto) throw new ErroSync("Nada mudou: o plano no GitHub já está assim. Toque em sync.");
+      return { texto: novo, mensagem: mensagemDoCommit(e) };
+    });
+    adicionarPendente(armazem, { edicao: e, criadaEm: new Date().toISOString(), commit });
+    usar(publicado, ctx.feito);
+    desenhar(true);
+    void aguardarCommit(token, commit).then(async () => {
+      await recarregar();
+      desenhar(true);
+      ctx.aviso("Publicado: a edição já está no site e foi enviada ao intervals.icu.");
+    }).catch((erro) => {
+      marcarErro(armazem, commit, erro instanceof ErroSync ? erro.message : "falha ao acompanhar a publicação");
+      usar(publicado, ctx.feito);
+      desenhar(true);
+      ctx.aviso("A edição foi gravada, mas a publicação não foi confirmada. Toque em sync daqui a pouco.");
+    });
+  };
 
   /**
    * Botão Sync. Sempre recarrega plano.json e feito.json. Com token do GitHub guardado em Ajustes,
@@ -120,9 +178,7 @@ async function iniciar() {
         estado("sincronizando", "atualizando no github…");
         await dispararEAguardar(token);
       } else estado("sincronizando");
-      const [novo, feito] = await Promise.all([carregarPlano(), carregarFeito()]);
-      if ("erro" in novo) throw new ErroSync("Sem conexão: não deu para recarregar os dados.");
-      usar(novo.plano, feito);
+      const feito = await recarregar();
       estado("parado");
       ctx.aviso(navigator.onLine === false ? "Sem conexão: mostrando os últimos dados salvos."
         : token ? "Sincronizado com o Garmin." : feito.geradoEm
@@ -162,6 +218,8 @@ async function iniciar() {
     else if (nome === "historico") tela = telaHistorico(ctx);
     else if (nome === "ajustes") tela = telaAjustes(ctx);
     else if (nome === "forma") tela = telaForma(ctx);
+    else if (nome === "extra" && arg) tela = telaExtra(ctx, arg);
+    else if (nome === "editar" && arg) tela = telaEditar(ctx, arg);
     else if (nome === "semana" && /^\d{4}-\d{2}-\d{2}$/.test(arg ?? "")) tela = telaSemana(ctx, arg);
     else tela = telaSemana(ctx);
 
@@ -171,6 +229,8 @@ async function iniciar() {
       : nome === "historico" ? "historico"
       : nome === "ajustes" ? "ajustes"
       : nome === "forma" ? "forma"
+      : nome === "extra" && arg ? `cat extra-${(ctx.feito.atividades.find((a) => a.id === arg)?.esporte ?? "atividade")}`
+      : nome === "editar" && arg ? `vi ${arg.replace(/^\d{4}-\d{2}-\d{2}-/, "")}`
       : `semana ${inicioDaSemana(nome === "semana" && arg ? arg : ctx.hoje(), ctx.inicio())}`;
     tela.prepend(linhaDeComando(comando, animar));
     if (animar) {

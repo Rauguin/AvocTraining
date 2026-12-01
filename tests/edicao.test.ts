@@ -163,3 +163,24 @@ describe("gravação pela API do GitHub", () => {
     await expect(aguardarCommit("tok", "x", { buscar: falha, ...relogio })).rejects.toThrow(/terminou com erro/);
   });
 });
+
+import { lerTempo, escreverTempo, lerDistancia, escreverDistancia, resumoDasMudancas, tituloPodeEstarVelho } from "../src/edicao/formulario";
+
+describe("formulário de edição", () => {
+  it("lê e escreve tempo e distância", () => {
+    expect([lerTempo("20"), lerTempo("20:30"), lerTempo("1:30:00"), lerTempo("90:00"), lerTempo("0"), lerTempo("abc"), lerTempo("5:75")]).toEqual([1200, 1230, 5400, 5400, null, null, null]);
+    expect([escreverTempo(1200), escreverTempo(5400), escreverTempo(95)]).toEqual(["20:00", "90:00", "1:35"]);
+    expect([lerDistancia("5,5", "corrida"), lerDistancia("40", "bike"), lerDistancia("400", "natacao"), lerDistancia("", "corrida"), lerDistancia("0", "corrida")]).toEqual([5500, 40000, 400, null, null]);
+    expect([escreverDistancia(5500, "corrida"), escreverDistancia(6000, "corrida"), escreverDistancia(400, "natacao")]).toEqual(["5,5", "6", "400"]);
+  });
+  it("resume o que muda e avisa do título", () => {
+    const antes = validarPlano(json());
+    const r = aplicarEdicao(json(), { id: "2026-12-03-corrida-4km", data: "2026-12-04", passos: [{ caminho: [1], distancia: 5000 }] });
+    const b = aplicarEdicao(json(), { id: "2026-12-04-bike-3x20", titulo: "4 x 15", passos: [{ caminho: [0], vezes: 4 }, { caminho: [0, 0], tempo: 900 }] });
+    if (!antes.ok || !r.ok || !b.ok) throw new Error();
+    expect(resumoDasMudancas(antes.plano.treinos[0], r.plano.treinos[0])).toEqual(["data: qui 3 dez → sex 4 dez", "passo 2 (Ritmado): 4 km → 5 km"]);
+    expect(tituloPodeEstarVelho(antes.plano.treinos[0], r.plano.treinos[0])).toBe(true);
+    expect(resumoDasMudancas(antes.plano.treinos[1], b.plano.treinos[1])).toEqual(["título: 3 x 20 → 4 x 15", "passo 1: 3× → 4×", "passo 1.1 (Principal): 20 min → 15 min"]);
+    expect(tituloPodeEstarVelho(antes.plano.treinos[1], b.plano.treinos[1])).toBe(false);
+  });
+});

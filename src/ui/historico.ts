@@ -1,4 +1,4 @@
-import { inicioDaSemana, intervaloSemana, somarDias } from "../semana/datas";
+import { diasDaSemana, inicioDaSemana, intervaloSemana, somarDias } from "../semana/datas";
 import type { Contexto } from "./contexto";
 import { h } from "./dom";
 import { barra } from "./comum";
@@ -9,6 +9,8 @@ function linhaSemana(ctx: Contexto, inicio: string, futura: boolean): HTMLElemen
   const sits = ts.map((t) => ctx.situacao(t));
   const feitos = sits.filter((s) => s.feito).length;
   const pct = ts.length ? (feitos / ts.length) * 100 : 0;
+  const extras = diasDaSemana(inicio).reduce((n, d) => n + ctx.extrasDoDia(d).length, 0);
+  const mais = extras ? ` + ${extras} extra${extras > 1 ? "s" : ""}` : "";
   const comPct = sits.filter((s) => s.pct !== undefined);
   const media = comPct.length ? Math.round(comPct.reduce((a, s) => a + s.pct!, 0) / comPct.length) : null;
   return h("li", {},
@@ -16,7 +18,7 @@ function linhaSemana(ctx: Contexto, inicio: string, futura: boolean): HTMLElemen
       h("span", { class: "semana-linha-topo" },
         h("span", { class: "semana-linha-data" }, intervaloSemana(inicio)),
         h("span", { class: "semana-linha-num" },
-          !ts.length ? "sem treinos" : futura ? `${ts.length} treino${ts.length > 1 ? "s" : ""}` : `${feitos}/${ts.length} · ${Math.round(pct)}%`),
+          !ts.length ? (extras ? `${extras} extra${extras > 1 ? "s" : ""}` : "sem treinos") : futura ? `${ts.length} treino${ts.length > 1 ? "s" : ""}` : `${feitos}/${ts.length} · ${Math.round(pct)}%${mais}`),
       ),
       !futura && ts.length ? barra(pct) : null,
       !futura && ts.length > feitos ? h("span", { class: "semana-linha-pend" }, `Pendente: ${ts.filter((_, i) => !sits[i].feito).map((t) => t.titulo).join(", ")}`) : null,
@@ -28,7 +30,10 @@ function linhaSemana(ctx: Contexto, inicio: string, futura: boolean): HTMLElemen
 export function telaHistorico(ctx: Contexto): HTMLElement {
   const hoje = ctx.hoje();
   const atual = inicioDaSemana(hoje, ctx.inicio());
-  const semanas = [...new Set(ctx.plano.treinos.map((t) => inicioDaSemana(t.data, ctx.inicio())))].sort();
+  const semanas = [...new Set([
+    ...ctx.plano.treinos.map((t) => inicioDaSemana(t.data, ctx.inicio())),
+    ...ctx.todosExtras().map((a) => inicioDaSemana(a.data, ctx.inicio())),
+  ])].sort();
   const passadas: string[] = [];
   const futuras = semanas.filter((s) => s > atual);
   if (semanas.length && semanas[0] < atual) {

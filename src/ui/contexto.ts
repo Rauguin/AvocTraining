@@ -4,6 +4,9 @@ import type { InicioSemana } from "../semana/datas";
 import type { Atividade, Feito } from "../feito/esquema";
 import { situacaoDoTreino, type Situacao } from "../feito/situacao";
 
+import type { Edicao } from "../edicao/aplicar";
+import type { Pendente } from "../estado/pendente";
+
 export type EstadoSync = { fase: "parado" | "sincronizando" | "erro"; msg?: string };
 
 export interface Contexto {
@@ -25,6 +28,17 @@ export interface Contexto {
   atividadesDoDia: (data: string) => Atividade[];
   /** estado final do treino: marcação manual OU atividade pareada */
   situacao: (t: Treino) => Situacao;
+  /** o plano como JSON bruto (publicado + edições pendentes), base das edições */
+  planoJson: unknown;
+  /** edições gravadas no repositório e ainda não publicadas no site */
+  pendentes: Pendente[];
+  pendenteDe: (treinoId: string) => Pendente | undefined;
+  /** há token do GitHub guardado neste aparelho? (sem ele não há edição pelo app) */
+  temToken: () => boolean;
+  /** valida, grava no repositório e acompanha a publicação; lança ErroSync com mensagem pronta */
+  gravarEdicao: (e: Edicao) => Promise<void>;
+  descartarPendente: (treinoId: string) => void;
+  todosExtras: () => Atividade[];
   sync: EstadoSync;
   sincronizar: () => Promise<void>;
   redesenhar: () => void;
@@ -61,10 +75,12 @@ export function indexarFeito(feito: Feito, porId: Map<string, Treino>) {
     porData.set(a.data, [...(porData.get(a.data) ?? []), a]);
   }
   const atividadesDoDia = (d: string) => porData.get(d) ?? [];
+  const ehExtra = (a: Atividade) => !a.treino || porTreino.get(a.treino) !== a;
   return {
+    todosExtras: () => feito.atividades.filter(ehExtra),
     atividadeDe: (id: string) => porTreino.get(id),
     atividadesDoDia,
-    extrasDoDia: (d: string) => atividadesDoDia(d).filter((a) => !a.treino || porTreino.get(a.treino) !== a),
+    extrasDoDia: (d: string) => atividadesDoDia(d).filter(ehExtra),
   };
 }
 

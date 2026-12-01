@@ -1,7 +1,7 @@
 import type { PassoSimples, Treino } from "../dados/esquema";
-import { totaisDoTreino, textoTotais, formatarDistancia, formatarTempo, formatarVelocidade } from "../semana/resumo";
+import { totaisDoTreino, textoTotais, formatarDistancia, formatarTempo } from "../semana/resumo";
 import type { Atividade } from "../feito/esquema";
-import { seloSituacao } from "./feito";
+import { seloSituacao, tabelaFeito } from "./feito";
 import { nomeDia, dataCurta, inicioDaSemana } from "../semana/datas";
 import type { Contexto } from "./contexto";
 import { h, svg } from "./dom";
@@ -83,25 +83,29 @@ const BASE_TEXTO = { carga: "carga de treino", distancia: "distância", tempo: "
 function blocoFeito(ctx: Contexto, t: Treino, a: Atividade): HTMLElement {
   const plan = totaisDoTreino(t);
   const cargaPlan = ctx.feito.cargaPlanejada[t.id];
-  const linhas: [string, string, string][] = [];
-  const linha = (rotulo: string, planejado: string, feito: string) => { if (feito) linhas.push([rotulo, planejado || "—", feito]); };
-  linha("Duração", plan.segundos ? formatarTempo(plan.segundos) : "", a.duracao ? formatarTempo(a.duracao) : "");
-  linha("Distância", plan.metros ? formatarDistancia(plan.metros, t.esporte) : "", a.distancia ? formatarDistancia(a.distancia, t.esporte) : "");
-  if (t.esporte === "bike" && a.potencia) linha("Potência média", "", `${a.potencia} W`);
-  linha(t.esporte === "bike" ? "Velocidade média" : "Ritmo médio", "", a.velocidade ? formatarVelocidade(a.velocidade, t.esporte) : "");
-  linha("FC média", "", a.fc ? `${a.fc} bpm` : "");
-  linha("Carga", cargaPlan ? String(cargaPlan) : "", a.carga !== undefined ? String(a.carga) : "");
   const sit = ctx.situacao(t);
   return h("section", { class: "feito-bloco" },
     h("h2", {}, "Feito"),
-    h("table", { class: "feito-tabela" },
-      h("thead", {}, h("tr", {}, h("th", { scope: "col" }, h("span", { class: "sr" }, "Medida")), h("th", { scope: "col" }, "planejado"), h("th", { scope: "col" }, "feito"))),
-      h("tbody", {}, linhas.map(([r, p, f]) => h("tr", {}, h("th", { scope: "row" }, r), h("td", { class: "feito-plan" }, p), h("td", { class: "feito-real" }, f)))),
-    ),
+    tabelaFeito(a, {
+      duracao: plan.segundos ? formatarTempo(plan.segundos) : "",
+      distancia: plan.metros ? formatarDistancia(plan.metros, t.esporte) : "",
+      carga: cargaPlan ? String(cargaPlan) : "",
+    }),
     a.aderencia !== undefined
       ? h("p", { class: "feito-aderencia" }, "Aderência: ", seloSituacao(sit), h("span", { class: "nota" }, ` medida pela ${BASE_TEXTO[a.base ?? "tempo"]}`))
       : h("p", { class: "nota" }, "Sem % de aderência: o plano deste treino mistura tempo e distância ou tem passo até o botão lap."),
   );
+}
+
+function blocoPendente(ctx: Contexto, t: Treino): HTMLElement | null {
+  const p = ctx.pendenteDe(t.id);
+  if (!p) return null;
+  if (p.erro) {
+    return h("div", { class: "alerta" },
+      h("p", {}, "A edição foi gravada no GitHub, mas a publicação falhou. O relógio ainda tem a versão antiga. Toque em sync para tentar de novo, ou avise o Claude."),
+      h("button", { class: "botao", type: "button", onclick: () => ctx.descartarPendente(t.id) }, "Mostrar a versão publicada"));
+  }
+  return h("p", { class: "pendente", role: "status" }, "Aguardando publicação: a edição foi gravada e chega ao site e ao relógio em 1 a 2 minutos.");
 }
 
 export function telaTreino(ctx: Contexto, id: string): HTMLElement {
@@ -144,6 +148,8 @@ export function telaTreino(ctx: Contexto, id: string): HTMLElement {
         ? (feito ? `Feito${quando ? " em " + new Date(quando).toLocaleDateString("pt-BR") : ""}` : "Marcar como feito")
         : "Semana futura: só leitura"),
     ),
+    blocoPendente(ctx, t),
+    h("a", { class: "botao botao-editar", href: `#/editar/${encodeURIComponent(t.id)}` }, svg(ICONE.editar), "editar"),
     parceiros.length > 1
       ? h("nav", { class: "parceiros", "aria-label": "Partes do treino combinado" },
           h("p", { class: "nota" }, nomeCombinado(parceiros) + ". Cada parte tem arquivo próprio:"),

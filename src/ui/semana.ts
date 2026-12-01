@@ -20,6 +20,8 @@ export function telaSemana(ctx: Contexto, dataRef?: string): HTMLElement {
   const situacoes = treinos.map((t) => ctx.situacao(t));
   const feitos = situacoes.filter((s) => s.feito).length;
 
+  const nExtras = diasDaSemana(inicio).reduce((n, d) => n + ctx.extrasDoDia(d).length, 0);
+
   const rotulo = situacao === "atual" ? "Esta semana" : situacao === "passada" ? "Semana passada" : "Previsão";
   const anterior = somarDias(inicio, -7), proxima = somarDias(inicio, 7);
 
@@ -36,11 +38,14 @@ export function telaSemana(ctx: Contexto, dataRef?: string): HTMLElement {
       ? h("div", { class: "progresso" },
           h("div", { class: "progresso-texto" },
             h("strong", {}, `${feitos} de ${treinos.length}`), situacao === "futura" ? " planejados" : " feitos",
+            nExtras ? h("span", { class: "mais-extras" }, ` + ${nExtras} extra${nExtras > 1 ? "s" : ""}`) : null,
             situacao !== "atual" ? h("a", { class: "link-hoje", href: "#/" }, "Hoje") : null,
           ),
           segmentos(situacoes),
         )
-      : situacao !== "atual" ? h("div", { class: "progresso" }, h("div", { class: "progresso-texto" }, h("a", { class: "link-hoje", href: "#/" }, "Voltar para hoje"))) : null,
+      : nExtras || situacao !== "atual" ? h("div", { class: "progresso" }, h("div", { class: "progresso-texto" },
+          nExtras ? h("span", { class: "mais-extras" }, `${nExtras} extra${nExtras > 1 ? "s" : ""}, sem treino planejado`) : null,
+          situacao !== "atual" ? h("a", { class: "link-hoje", href: "#/" }, "Voltar para hoje") : null)) : null,
   );
 
   // volume por esporte: feito × planejado (o feito soma todas as atividades da semana, pareadas ou extras)
@@ -91,15 +96,15 @@ export function telaSemana(ctx: Contexto, dataRef?: string): HTMLElement {
           h("span", { class: "dia-data" }, dataCurta(d)),
           ehHoje ? h("span", { class: "tag tag-hoje" }, "hoje") : null,
         ),
-        lista.length
+        lista.length || extras.length
           ? h("ul", { class: "lista-treinos" },
               blocosDoDia(lista).map((b) => Array.isArray(b)
                 ? h("li", { class: "combinado" },
                     h("div", { class: "combinado-cab" }, nomeCombinado(b)),
                     h("ol", { class: "lista-treinos" }, b.map((t) => linhaTreino(ctx, t))))
-                : linhaTreino(ctx, b)))
-          : extras.length ? null : h("p", { class: "descanso" }, "Descanso"),
-        extras.length ? h("ul", { class: "extras", "aria-label": "Atividades fora do plano" }, extras.map(linhaExtra)) : null,
+                : linhaTreino(ctx, b)),
+              extras.map(linhaExtra))
+          : h("p", { class: "descanso" }, "Descanso"),
       );
     }),
   );
