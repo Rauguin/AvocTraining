@@ -34,9 +34,10 @@ const arquivoPlano = iPlano > 0 ? process.argv[iPlano + 1] : "data/plano.json";
 const v = validarPlano(JSON.parse(readFileSync(arquivoPlano, "utf8")));
 if (!v.ok) { console.error(v.erros.join("\n")); process.exit(1); }
 const plano = v.plano;
-const hoje = hojeISO();
+// SYNC_HOJE só existe para testes com a conta real (simula outro "hoje")
+const hoje = process.env.SYNC_HOJE ?? hojeISO();
 const ultima = plano.treinos.reduce((m, t) => (t.data > m ? t.data : m), hoje);
-const existentes: EventoIcu[] = await api("GET", `/events?oldest=${hoje}&newest=${somarDias(ultima, 400)}&category=WORKOUT`);
+const existentes: EventoIcu[] = await api("GET", `/events?oldest=${somarDias(hoje, -120)}&newest=${somarDias(ultima, 400)}&category=WORKOUT`);
 const p = planejarSync(plano, existentes, hoje);
 
 console.log(`intervals.icu: criar ${p.criar.length}, atualizar ${p.atualizar.length}, apagar ${p.apagar.length}${teste ? " (teste, nada enviado)" : ""}`);

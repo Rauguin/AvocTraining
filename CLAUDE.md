@@ -6,6 +6,7 @@ App web (PWA) para ver os treinos da semana no iPhone, marcar como feito e baixa
 
 - Responder em português do Brasil.
 - Ao receber a descrição de um treino: propor a estrutura em passos, com durações e alvos; apontar o que ficou ambíguo; só gravar depois do "ok" do usuário.
+- `data/plano.json` tem formato canônico: a saída de `JSON.stringify(plano, null, 2)` mais uma linha final (`serializarPlano` em `src/dados/formato.ts`). Depois de editar, regrave nesse formato; `npm test` falha se o arquivo sair dele.
 - Ao gravar: editar `data/plano.json`, manter ids estáveis, rodar `npm run validar` (esquema + FIT) e `npm test` (inclui a ida e volta FIT de cada treino do plano), e só então fazer commit.
 - Nunca apagar ou renomear o id de um treino passado: o histórico de marcações depende dele.
 - Só aceitar treinos de corrida, natação e ciclismo. Se o usuário pedir outro esporte, avisar que está fora do escopo deste plano.
@@ -40,7 +41,7 @@ Esquema completo em `src/dados/esquema.ts` (Zod). Resumo:
 
 ## Envio ao relógio
 
-O app do Garmin Connect no iPhone trata o `.fit` como percurso e o site do Connect só importa atividades (testado em 30/11/2026). Por isso os treinos vão ao relógio pelo intervals.icu: `src/intervals/sync.ts` sobe cada treino (o nosso FIT em base64, `external_id` = `avoc-` + id) e o intervals.icu repassa ao Garmin Connect os próximos ~7 dias. Só treinos de hoje em diante são criados, atualizados ou apagados; exemplos não sobem.
+O app do Garmin Connect no iPhone trata o `.fit` como percurso e o site do Connect só importa atividades (testado em 30/11/2026). Por isso os treinos vão ao relógio pelo intervals.icu: `src/intervals/sync.ts` sobe cada treino (o nosso FIT em base64, `external_id` = `avoc-` + id) e o intervals.icu repassa ao Garmin Connect os próximos ~7 dias. Só treinos de hoje em diante são criados; exemplos não sobem. Treino que muda de data leva o mesmo evento junto (nunca nasce um segundo com o mesmo `external_id`); evento que já passou e não foi movido nunca é tocado.
 
 ## Feito (v2): o que foi executado
 
@@ -52,7 +53,15 @@ O app do Garmin Connect no iPhone trata o `.fit` como percurso e o site do Conne
 - O agendamento do GitHub pode atrasar alguns minutos e, em repositório público, é desligado após 60 dias sem commits. Se o "dados de" parar de andar, um commit qualquer (ou Actions › Deploy › Enable) religa.
 - VO2max é digitado em Ajustes e fica só no aparelho (entra no backup). O token do GitHub do sync imediato também fica só no aparelho e não entra no backup.
 
+## Edição pelo app (v2.1)
+
+- O botão **editar** da tela do treino grava em `data/plano.json` pela API do GitHub (um commit "Editar treino <id> pelo app"), com o token guardado no aparelho (precisa de Contents: write). O commit dispara o deploy normal, que publica e manda o treino ao intervals.icu. Por isso podem aparecer commits que não são do Claude: sempre faça `git pull` antes de editar o plano.
+- Pelo app dá para mudar: data, título, resumo, duração de cada passo (sem trocar tempo por distância) e número de repetições; e ligar uma atividade extra a um treino (campo `atividade`). Criar e apagar treinos, esporte, alvos, lista de passos e rua × rolo continuam só em conversa com o Claude.
+- Travas (`src/edicao/aplicar.ts`): o id nunca muda; treino já feito só muda título e resumo; mudar a data de um treino com `combinado` move o par junto.
+- Extras (atividades sem treino no plano) vêm do `feito.json` a cada sync e **não são escritos no `plano.json`**. Aparecem como linhas `[+]`, com tela própria (`#/extra/<id>`), e não contam no % da semana.
+- A página publicada tem Content-Security-Policy (em `vite.config.ts`, só no build): nada de script ou estilo embutido em `index.html`, e rede só para o próprio site e `api.github.com`. Host novo precisa entrar no `connect-src`.
+
 ## Estrutura
 
-- `src/dados`: esquema e tipos. `src/semana`: datas (fuso UTC-3) e totais. `src/estado`: marcações em localStorage e backup. `src/fit`: conversão treino → FIT. `src/ui`: telas (`tema.ts`: tema terminal escuro, o padrão, ou claro; a preferência fica em `treinos:prefs:v1` e é aplicada em `index.html` antes da primeira pintura; cores em `src/estilo.css`). `src/sw.js`: service worker (o build injeta a lista de arquivos).
+- `src/dados`: esquema e tipos. `src/semana`: datas (fuso UTC-3) e totais. `src/estado`: marcações em localStorage e backup. `src/fit`: conversão treino → FIT. `src/intervals`: envio do plano ao intervals.icu. `src/feito`: formato, pareamento, aderência e montagem do `feito.json`. `src/sync`: disparo do deploy pelo botão Sync e gravação do plano pela API do GitHub. `src/edicao`: regras da edição pelo app. `src/estado/pendente.ts`: edições gravadas e ainda não publicadas. `src/ui`: telas (`tema.ts`: tema terminal escuro, o padrão, ou claro; a preferência fica em `treinos:prefs:v1` e é aplicada em `index.html` antes da primeira pintura; cores em `src/estilo.css`). `src/sw.js`: service worker (o build injeta a lista de arquivos).
 - `data/plano.json` e `feito.json` são lidos em tempo de execução, com rede primeiro e cache como reserva offline.

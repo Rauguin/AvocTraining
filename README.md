@@ -27,3 +27,9 @@ npm run build
 4. No iPhone, abra o endereço no Safari › Compartilhar › Adicionar à Tela de Início.
 
 Os treinos ficam em `data/plano.json` e são montados em conversa com o Claude (regras em `CLAUDE.md`). As marcações de feito ficam no aparelho; faça backup em Ajustes.
+
+## Versão 2.1
+
+- **Editar pelo app**: na tela do treino, o botão editar muda data, título, resumo, duração dos passos e repetições. A mudança vira um commit em `data/plano.json` e segue para o relógio pelo deploy. Precisa de um token fine-grained do GitHub só deste repositório, com Actions e Contents em leitura e escrita, guardado em Ajustes (só no aparelho).
+- **Extras como treinos**: atividades feitas fora do plano aparecem como linhas `[+]`, com tela própria, e podem ser ligadas a um treino planejado do mesmo esporte a até 3 dias de distância.
+- Criar e apagar treinos, alvos e estrutura dos passos continuam em conversa com o Claude.
