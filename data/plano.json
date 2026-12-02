@@ -192,6 +192,931 @@
           }
         }
       ]
+    },
+    {
+      "id": "2026-12-07-bike-rolo-60min-leve",
+      "data": "2026-12-07",
+      "esporte": "bike",
+      "ambiente": "rolo",
+      "titulo": "Bike 60 min leve",
+      "resumo": "Rolo, giro leve",
+      "observacoes": "Manhã (janela das 7 às 9). Academia à tarde.",
+      "passos": [
+        {
+          "tipo": "ativo",
+          "nome": "Leve",
+          "duracao": {
+            "tempo": 3600
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-natacao-1000m",
+      "data": "2026-12-08",
+      "esporte": "natacao",
+      "titulo": "Natação 1.000 m",
+      "resumo": "200 m solto, 3 x 200 m com 30 s, 200 m solto",
+      "observacoes": "Manhã (janela das 7 às 9).",
+      "passos": [
+        {
+          "tipo": "aquecimento",
+          "nome": "Solto",
+          "duracao": {
+            "distancia": 200
+          },
+          "alvo": {
+            "tipo": "nado",
+            "estilo": "crawl"
+          }
+        },
+        {
+          "tipo": "repeticao",
+          "vezes": 3,
+          "passos": [
+            {
+              "tipo": "ativo",
+              "nome": "Crawl",
+              "duracao": {
+                "distancia": 200
+              },
+              "alvo": {
+                "tipo": "nado",
+                "estilo": "crawl"
+              }
+            },
+            {
+              "tipo": "descanso",
+              "duracao": {
+                "tempo": 30
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "desaquecimento",
+          "nome": "Solto",
+          "duracao": {
+            "distancia": 200
+          },
+          "alvo": {
+            "tipo": "nado",
+            "estilo": "crawl"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-corrida-rodagem-6km",
+      "data": "2026-12-08",
+      "esporte": "corrida",
+      "titulo": "Rodagem 6 km",
+      "resumo": "Corrida contínua, livre",
+      "observacoes": "Tarde (janela das 17 às 19).",
+      "passos": [
+        {
+          "tipo": "ativo",
+          "nome": "Rodagem",
+          "duracao": {
+            "distancia": 6000
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-bike-rolo-3x20-ritmado",
+      "data": "2026-12-09",
+      "esporte": "bike",
+      "ambiente": "rolo",
+      "titulo": "3 x 20 min ritmado",
+      "resumo": "Rolo: 3 blocos de 20 min com 5 min leve entre eles",
+      "observacoes": "Ritmado por PSE até o teste de FTP.",
+      "passos": [
+        {
+          "tipo": "aquecimento",
+          "nome": "Leve",
+          "duracao": {
+            "tempo": 600
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        },
+        {
+          "tipo": "repeticao",
+          "vezes": 3,
+          "passos": [
+            {
+              "tipo": "ativo",
+              "nome": "Ritmado",
+              "duracao": {
+                "tempo": 1200
+              },
+              "alvo": {
+                "tipo": "livre"
+              },
+              "nota": "PSE"
+            },
+            {
+              "tipo": "recuperacao",
+              "nome": "Leve",
+              "duracao": {
+                "tempo": 300
+              },
+              "alvo": {
+                "tipo": "livre"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "desaquecimento",
+          "nome": "Leve",
+          "duracao": {
+            "tempo": 600
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-natacao-1000m",
+      "data": "2026-12-10",
+      "esporte": "natacao",
+      "titulo": "Natação 1.000 m",
+      "resumo": "200 m solto, 3 x 200 m com 30 s, 200 m solto",
+      "observacoes": "Manhã (janela das 7 às 9).",
+      "passos": [
+        {
+          "tipo": "aquecimento",
+          "nome": "Solto",
+          "duracao": {
+            "distancia": 200
+          },
+          "alvo": {
+            "tipo": "nado",
+            "estilo": "crawl"
+          }
+        },
+        {
+          "tipo": "repeticao",
+          "vezes": 3,
+          "passos": [
+            {
+              "tipo": "ativo",
+              "nome": "Crawl",
+              "duracao": {
+                "distancia": 200
+              },
+              "alvo": {
+                "tipo": "nado",
+                "estilo": "crawl"
+              }
+            },
+            {
+              "tipo": "descanso",
+              "duracao": {
+                "tempo": 30
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "desaquecimento",
+          "nome": "Solto",
+          "duracao": {
+            "distancia": 200
+          },
+          "alvo": {
+            "tipo": "nado",
+            "estilo": "crawl"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-10-corrida-4km-ritmado",
+      "data": "2026-12-10",
+      "esporte": "corrida",
+      "titulo": "4 km ritmado",
+      "resumo": "1 km trote, 4 km ritmado, 1 km trote",
+      "observacoes": "Tarde (janela das 17 às 19). Ritmado por PSE até os novos testes.",
+      "passos": [
+        {
+          "tipo": "aquecimento",
+          "nome": "Trote",
+          "duracao": {
+            "distancia": 1000
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        },
+        {
+          "tipo": "ativo",
+          "nome": "Ritmado",
+          "duracao": {
+            "distancia": 4000
+          },
+          "alvo": {
+            "tipo": "livre"
+          },
+          "nota": "PSE"
+        },
+        {
+          "tipo": "desaquecimento",
+          "nome": "Trote",
+          "duracao": {
+            "distancia": 1000
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-11-natacao-1200m",
+      "data": "2026-12-11",
+      "esporte": "natacao",
+      "titulo": "Natação 1.200 m",
+      "resumo": "200 m solto, 4 x 200 m com 30 s, 200 m solto",
+      "observacoes": "Manhã (janela das 7 às 9). Academia à tarde.",
+      "passos": [
+        {
+          "tipo": "aquecimento",
+          "nome": "Solto",
+          "duracao": {
+            "distancia": 200
+          },
+          "alvo": {
+            "tipo": "nado",
+            "estilo": "crawl"
+          }
+        },
+        {
+          "tipo": "repeticao",
+          "vezes": 4,
+          "passos": [
+            {
+              "tipo": "ativo",
+              "nome": "Crawl",
+              "duracao": {
+                "distancia": 200
+              },
+              "alvo": {
+                "tipo": "nado",
+                "estilo": "crawl"
+              }
+            },
+            {
+              "tipo": "descanso",
+              "duracao": {
+                "tempo": 30
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "desaquecimento",
+          "nome": "Solto",
+          "duracao": {
+            "distancia": 200
+          },
+          "alvo": {
+            "tipo": "nado",
+            "estilo": "crawl"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-bike-t2-90min",
+      "data": "2026-12-12",
+      "esporte": "bike",
+      "ambiente": "rua",
+      "combinado": {
+        "grupo": "2026-12-12-t2",
+        "ordem": 1
+      },
+      "titulo": "T2: bike 1h30 livre",
+      "resumo": "Primeira parte do T2, na rua",
+      "passos": [
+        {
+          "tipo": "ativo",
+          "nome": "Livre",
+          "duracao": {
+            "tempo": 5400
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-12-corrida-t2-4km",
+      "data": "2026-12-12",
+      "esporte": "corrida",
+      "combinado": {
+        "grupo": "2026-12-12-t2",
+        "ordem": 2
+      },
+      "titulo": "T2: corrida 4 km livre",
+      "resumo": "Logo depois da bike",
+      "passos": [
+        {
+          "tipo": "ativo",
+          "nome": "Livre",
+          "duracao": {
+            "distancia": 4000
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-14-bike-rolo-60min-leve",
+      "data": "2026-12-14",
+      "esporte": "bike",
+      "ambiente": "rolo",
+      "titulo": "Bike 60 min leve",
+      "resumo": "Rolo, giro leve",
+      "observacoes": "Manhã (janela das 7 às 9). Academia à tarde.",
+      "passos": [
+        {
+          "tipo": "ativo",
+          "nome": "Leve",
+          "duracao": {
+            "tempo": 3600
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15-natacao-1000m",
+      "data": "2026-12-15",
+      "esporte": "natacao",
+      "titulo": "Natação 1.000 m",
+      "resumo": "200 m solto, 3 x 200 m com 30 s, 200 m solto",
+      "observacoes": "Manhã (janela das 7 às 9).",
+      "passos": [
+        {
+          "tipo": "aquecimento",
+          "nome": "Solto",
+          "duracao": {
+            "distancia": 200
+          },
+          "alvo": {
+            "tipo": "nado",
+            "estilo": "crawl"
+          }
+        },
+        {
+          "tipo": "repeticao",
+          "vezes": 3,
+          "passos": [
+            {
+              "tipo": "ativo",
+              "nome": "Crawl",
+              "duracao": {
+                "distancia": 200
+              },
+              "alvo": {
+                "tipo": "nado",
+                "estilo": "crawl"
+              }
+            },
+            {
+              "tipo": "descanso",
+              "duracao": {
+                "tempo": 30
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "desaquecimento",
+          "nome": "Solto",
+          "duracao": {
+            "distancia": 200
+          },
+          "alvo": {
+            "tipo": "nado",
+            "estilo": "crawl"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-15-corrida-rodagem-7km",
+      "data": "2026-12-15",
+      "esporte": "corrida",
+      "titulo": "Rodagem 7 km",
+      "resumo": "Corrida contínua, livre",
+      "observacoes": "Tarde (janela das 17 às 19).",
+      "passos": [
+        {
+          "tipo": "ativo",
+          "nome": "Rodagem",
+          "duracao": {
+            "distancia": 7000
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-16-bike-rolo-3x20-ritmado",
+      "data": "2026-12-16",
+      "esporte": "bike",
+      "ambiente": "rolo",
+      "titulo": "3 x 20 min ritmado",
+      "resumo": "Rolo: 3 blocos de 20 min com 5 min leve entre eles",
+      "observacoes": "Ritmado por PSE até o teste de FTP.",
+      "passos": [
+        {
+          "tipo": "aquecimento",
+          "nome": "Leve",
+          "duracao": {
+            "tempo": 600
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        },
+        {
+          "tipo": "repeticao",
+          "vezes": 3,
+          "passos": [
+            {
+              "tipo": "ativo",
+              "nome": "Ritmado",
+              "duracao": {
+                "tempo": 1200
+              },
+              "alvo": {
+                "tipo": "livre"
+              },
+              "nota": "PSE"
+            },
+            {
+              "tipo": "recuperacao",
+              "nome": "Leve",
+              "duracao": {
+                "tempo": 300
+              },
+              "alvo": {
+                "tipo": "livre"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "desaquecimento",
+          "nome": "Leve",
+          "duracao": {
+            "tempo": 600
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-17-natacao-1200m",
+      "data": "2026-12-17",
+      "esporte": "natacao",
+      "titulo": "Natação 1.200 m",
+      "resumo": "200 m solto, 4 x 200 m com 30 s, 200 m solto",
+      "observacoes": "Manhã (janela das 7 às 9).",
+      "passos": [
+        {
+          "tipo": "aquecimento",
+          "nome": "Solto",
+          "duracao": {
+            "distancia": 200
+          },
+          "alvo": {
+            "tipo": "nado",
+            "estilo": "crawl"
+          }
+        },
+        {
+          "tipo": "repeticao",
+          "vezes": 4,
+          "passos": [
+            {
+              "tipo": "ativo",
+              "nome": "Crawl",
+              "duracao": {
+                "distancia": 200
+              },
+              "alvo": {
+                "tipo": "nado",
+                "estilo": "crawl"
+              }
+            },
+            {
+              "tipo": "descanso",
+              "duracao": {
+                "tempo": 30
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "desaquecimento",
+          "nome": "Solto",
+          "duracao": {
+            "distancia": 200
+          },
+          "alvo": {
+            "tipo": "nado",
+            "estilo": "crawl"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-17-corrida-4km-ritmado",
+      "data": "2026-12-17",
+      "esporte": "corrida",
+      "titulo": "4 km ritmado",
+      "resumo": "1 km trote, 4 km ritmado, 1 km trote",
+      "observacoes": "Tarde (janela das 17 às 19). Ritmado por PSE até os novos testes.",
+      "passos": [
+        {
+          "tipo": "aquecimento",
+          "nome": "Trote",
+          "duracao": {
+            "distancia": 1000
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        },
+        {
+          "tipo": "ativo",
+          "nome": "Ritmado",
+          "duracao": {
+            "distancia": 4000
+          },
+          "alvo": {
+            "tipo": "livre"
+          },
+          "nota": "PSE"
+        },
+        {
+          "tipo": "desaquecimento",
+          "nome": "Trote",
+          "duracao": {
+            "distancia": 1000
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-18-natacao-1500m",
+      "data": "2026-12-18",
+      "esporte": "natacao",
+      "titulo": "Natação 1.500 m",
+      "resumo": "300 m solto, 3 x 300 m com 30 s, 300 m solto",
+      "observacoes": "Manhã (janela das 7 às 9). Academia à tarde.",
+      "passos": [
+        {
+          "tipo": "aquecimento",
+          "nome": "Solto",
+          "duracao": {
+            "distancia": 300
+          },
+          "alvo": {
+            "tipo": "nado",
+            "estilo": "crawl"
+          }
+        },
+        {
+          "tipo": "repeticao",
+          "vezes": 3,
+          "passos": [
+            {
+              "tipo": "ativo",
+              "nome": "Crawl",
+              "duracao": {
+                "distancia": 300
+              },
+              "alvo": {
+                "tipo": "nado",
+                "estilo": "crawl"
+              }
+            },
+            {
+              "tipo": "descanso",
+              "duracao": {
+                "tempo": 30
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "desaquecimento",
+          "nome": "Solto",
+          "duracao": {
+            "distancia": 300
+          },
+          "alvo": {
+            "tipo": "nado",
+            "estilo": "crawl"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-bike-t2-105min",
+      "data": "2026-12-19",
+      "esporte": "bike",
+      "ambiente": "rua",
+      "combinado": {
+        "grupo": "2026-12-19-t2",
+        "ordem": 1
+      },
+      "titulo": "T2: bike 1h45 livre",
+      "resumo": "Primeira parte do T2, na rua",
+      "passos": [
+        {
+          "tipo": "ativo",
+          "nome": "Livre",
+          "duracao": {
+            "tempo": 6300
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-19-corrida-t2-5km",
+      "data": "2026-12-19",
+      "esporte": "corrida",
+      "combinado": {
+        "grupo": "2026-12-19-t2",
+        "ordem": 2
+      },
+      "titulo": "T2: corrida 5 km livre",
+      "resumo": "Logo depois da bike",
+      "passos": [
+        {
+          "tipo": "ativo",
+          "nome": "Livre",
+          "duracao": {
+            "distancia": 5000
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-21-bike-rolo-60min-leve",
+      "data": "2026-12-21",
+      "esporte": "bike",
+      "ambiente": "rolo",
+      "titulo": "Bike 60 min leve",
+      "resumo": "Rolo, giro leve",
+      "observacoes": "Manhã (janela das 7 às 9). Academia à tarde.",
+      "passos": [
+        {
+          "tipo": "ativo",
+          "nome": "Leve",
+          "duracao": {
+            "tempo": 3600
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-22-natacao-1000m",
+      "data": "2026-12-22",
+      "esporte": "natacao",
+      "titulo": "Natação 1.000 m",
+      "resumo": "200 m solto, 3 x 200 m com 30 s, 200 m solto",
+      "observacoes": "Manhã (janela das 7 às 9).",
+      "passos": [
+        {
+          "tipo": "aquecimento",
+          "nome": "Solto",
+          "duracao": {
+            "distancia": 200
+          },
+          "alvo": {
+            "tipo": "nado",
+            "estilo": "crawl"
+          }
+        },
+        {
+          "tipo": "repeticao",
+          "vezes": 3,
+          "passos": [
+            {
+              "tipo": "ativo",
+              "nome": "Crawl",
+              "duracao": {
+                "distancia": 200
+              },
+              "alvo": {
+                "tipo": "nado",
+                "estilo": "crawl"
+              }
+            },
+            {
+              "tipo": "descanso",
+              "duracao": {
+                "tempo": 30
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "desaquecimento",
+          "nome": "Solto",
+          "duracao": {
+            "distancia": 200
+          },
+          "alvo": {
+            "tipo": "nado",
+            "estilo": "crawl"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-22-corrida-rodagem-6km",
+      "data": "2026-12-22",
+      "esporte": "corrida",
+      "titulo": "Rodagem 6 km",
+      "resumo": "Corrida contínua, livre",
+      "observacoes": "Tarde (janela das 17 às 19).",
+      "passos": [
+        {
+          "tipo": "ativo",
+          "nome": "Rodagem",
+          "duracao": {
+            "distancia": 6000
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23-bike-rolo-2x20-ritmado",
+      "data": "2026-12-23",
+      "esporte": "bike",
+      "ambiente": "rolo",
+      "titulo": "2 x 20 min ritmado",
+      "resumo": "Rolo: 2 blocos de 20 min com 5 min leve entre eles",
+      "observacoes": "Ritmado por PSE até o teste de FTP.",
+      "passos": [
+        {
+          "tipo": "aquecimento",
+          "nome": "Leve",
+          "duracao": {
+            "tempo": 600
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        },
+        {
+          "tipo": "repeticao",
+          "vezes": 2,
+          "passos": [
+            {
+              "tipo": "ativo",
+              "nome": "Ritmado",
+              "duracao": {
+                "tempo": 1200
+              },
+              "alvo": {
+                "tipo": "livre"
+              },
+              "nota": "PSE"
+            },
+            {
+              "tipo": "recuperacao",
+              "nome": "Leve",
+              "duracao": {
+                "tempo": 300
+              },
+              "alvo": {
+                "tipo": "livre"
+              }
+            }
+          ]
+        },
+        {
+          "tipo": "desaquecimento",
+          "nome": "Leve",
+          "duracao": {
+            "tempo": 600
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-24-corrida-5km-livre",
+      "data": "2026-12-24",
+      "esporte": "corrida",
+      "titulo": "Corrida 5 km livre",
+      "resumo": "Corrida contínua, livre",
+      "observacoes": "Manhã. Véspera de Natal: corrida, que não depende do clube.",
+      "passos": [
+        {
+          "tipo": "ativo",
+          "nome": "Rodagem",
+          "duracao": {
+            "distancia": 5000
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-26-bike-t2-90min",
+      "data": "2026-12-26",
+      "esporte": "bike",
+      "ambiente": "rua",
+      "combinado": {
+        "grupo": "2026-12-26-t2",
+        "ordem": 1
+      },
+      "titulo": "T2: bike 1h30 livre",
+      "resumo": "Primeira parte do T2, na rua",
+      "passos": [
+        {
+          "tipo": "ativo",
+          "nome": "Livre",
+          "duracao": {
+            "tempo": 5400
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-26-corrida-t2-4km",
+      "data": "2026-12-26",
+      "esporte": "corrida",
+      "combinado": {
+        "grupo": "2026-12-26-t2",
+        "ordem": 2
+      },
+      "titulo": "T2: corrida 4 km livre",
+      "resumo": "Logo depois da bike",
+      "passos": [
+        {
+          "tipo": "ativo",
+          "nome": "Livre",
+          "duracao": {
+            "distancia": 4000
+          },
+          "alvo": {
+            "tipo": "livre"
+          }
+        }
+      ]
     }
   ]
 }
