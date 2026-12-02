@@ -141,7 +141,7 @@ export function telaForma(ctx: Contexto): HTMLElement {
 
   return h("main", { class: "tela" },
     h("header", { class: "cab-simples" }, h("h1", {}, "Forma")),
-    semDados ? h("p", { class: "nota" }, "Ainda sem dados do Garmin. Eles chegam sozinhos pelo intervals.icu, a cada 30 minutos, depois da primeira atividade.") : null,
+    semDados ? h("p", { class: "nota" }, "Ainda sem dados do Garmin. Eles chegam sozinhos pelo intervals.icu, em geral em até 1 hora depois da atividade.") : null,
     h("h2", {}, "Hoje"),
     h("ul", { class: "mostradores" },
       mostrador("condição", ult ? fmt(ult.ctl, 1) : "—", "carga média de 6 semanas (CTL)", ult ? ult.ctl / pico : 0),

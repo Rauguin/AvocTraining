@@ -136,6 +136,13 @@ describe("feito.json: montagem e privacidade", () => {
     for (const a of f.atividades) for (const k of Object.keys(a)) expect(permitidos.has(k), k).toBe(true);
     expect(Object.keys(f).sort()).toEqual(["atividades", "cargaPlanejada", "eftpBike", "forma", "geradoEm", "versao"]);
   });
+  it("distância impossível (rolo lido como roda) é descartada, o resto fica", () => {
+    const rolo = { id: "i9", start_date_local: "2026-12-02T19:00:00", type: "Ride", moving_time: 5399, distance: 763724, average_speed: 10.29, icu_weighted_avg_watts: 128, average_heartrate: 160, icu_training_load: 61 };
+    const g = montarFeito(P, [], [rolo, { ...rolo, id: "i10", distance: 45000, average_speed: 8.3 }], [], new Date());
+    expect(g.atividades[0]).toMatchObject({ id: "i9", duracao: 5399, potencia: 128, fc: 160, carga: 61, treino: "ter-rolo", aderencia: 150, base: "tempo" });
+    expect("distancia" in g.atividades[0] || "velocidade" in g.atividades[0]).toBe(false);
+    expect(g.atividades[1]).toMatchObject({ distancia: 45000, velocidade: 8.3 });
+  });
   it("arquivo inválido ou ausente vira vazio", () => {
     expect(lerFeito({ lixo: 1 })).toEqual(FEITO_VAZIO);
     expect(lerFeito(null)).toEqual(FEITO_VAZIO);

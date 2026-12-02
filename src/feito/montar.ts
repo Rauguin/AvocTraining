@@ -10,6 +10,9 @@ import type { Atividade, Feito } from "./esquema";
 
 type Bruto = Record<string, unknown>;
 
+/** Velocidade média (km/h) acima da qual a distância é tratada como erro de sensor. */
+const VELOCIDADE_MAXIMA: Record<Atividade["esporte"], number> = { corrida: 30, natacao: 10, bike: 70, outro: 120 };
+
 const n = (v: unknown): number | undefined => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
 const arred = (v: number | undefined, casas = 0) => (v === undefined ? undefined : +v.toFixed(casas));
 const limpar = <T extends object>(o: T): T => {
@@ -54,6 +57,9 @@ export function montarFeito(plano: Plano, eventos: Bruto[], atividades: Bruto[],
         if (ad) { at.aderencia = ad.pct; at.base = ad.base; }
       }
       if (!at.distancia) delete at.distancia;
+      // sensor mal configurado (ex.: rolo lido como roda): distância impossível não entra nos totais
+      const media = at.distancia && at.duracao ? (at.distancia / at.duracao) * 3.6 : 0;
+      if (media > VELOCIDADE_MAXIMA[at.esporte]) { delete at.distancia; delete at.velocidade; }
       return at;
     });
 

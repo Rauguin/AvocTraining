@@ -1,5 +1,5 @@
 /**
- * Disparo opcional do deploy pelo botão Sync, para não esperar o agendamento de 30 minutos.
+ * Disparo opcional do deploy pelo botão Sync, para não esperar o agendamento.
  * e gravação do plano editado no app (data/plano.json, pela Contents API).
  * Usa um token do GitHub de escopo mínimo (fine-grained, só este repositório: "Actions: write" para o
  * sync e "Contents: write" para a edição), guardado só neste aparelho e fora do backup.
