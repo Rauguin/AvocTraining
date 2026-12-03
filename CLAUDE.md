@@ -45,7 +45,7 @@ O app do Garmin Connect no iPhone trata o `.fit` como percurso e o site do Conne
 
 ## Feito (v2): o que foi executado
 
-- O deploy roda a cada push, por disparo manual e **a cada 30 minutos** (`schedule`). Ele gera `feito.json` com `npm run feito` e publica ao lado de `plano.json`. O arquivo nunca entra no git.
+- O deploy roda a cada push, por disparo manual e **duas vezes por hora** (`schedule`, minutos 13 e 43; o GitHub atrasa e às vezes pula execuções, então conte com até 1 hora ou mais). Ele gera `feito.json` com `npm run feito` e publica ao lado de `plano.json`. O arquivo nunca entra no git.
 - **`feito.json` é público.** Só sai resumo por atividade: data, esporte, duração, distância, velocidade média, potência média, FC média, cadência, carga, intensidade, aderência; mais CTL/ATL por dia e eFTP da bike. **Nunca publicar**: GPS, mapa, nome da atividade, hora de início, peso, sono, FC de repouso, HRV. O filtro fica em `src/feito/montar.ts` (cada campo é copiado à mão) e tem teste em `tests/feito.test.ts`; campo novo só entra com o ok do usuário.
 - Pareamento treino ↔ atividade (`src/feito/parear.ts`): campo `atividade` do treino (correção manual, id da atividade no intervals.icu) › pareamento do intervals.icu pelo evento `avoc-<id>` › mesma data e esporte. Atividade sem treino aparece como "extra".
 - % de feito (`src/feito/aderencia.ts`): pela carga quando há carga planejada; senão pela distância (treino só por distância) ou duração (só por tempo); treino misto ou com botão lap fica sem %.

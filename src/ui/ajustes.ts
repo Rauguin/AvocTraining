@@ -43,7 +43,7 @@ function cartaoSync(ctx: Contexto): HTMLElement {
   return h("section", { class: "cartao" },
     h("h2", {}, "Sync e edição pelo app"),
     h("p", { class: "nota" }, hora ? `Dados de ${hora}. ` : "Ainda sem dados executados. ",
-      "As atividades vêm do Garmin pelo intervals.icu e atualizam sozinhas a cada 30 minutos. O botão sync, no topo, recarrega o que já foi publicado."),
+      "As atividades vêm do Garmin pelo intervals.icu e chegam sozinhas, em geral em até 1 hora (o agendamento do GitHub atrasa). O botão sync, no topo, só recarrega o que já foi publicado; para buscar na hora, ele precisa do token abaixo, guardado em cada aparelho."),
     h("details", { class: "importar", id: "token" },
       h("summary", {}, tem ? "Sync imediato e edição pelo app: token guardado" : "Sync imediato e edição pelo app (opcional)"),
       h("p", { class: "nota" }, "Com um token seu do GitHub, o botão sync dispara a atualização na hora (1 a 2 minutos) e o botão editar grava mudanças de data e de duração direto no plano, que seguem para o relógio."),

@@ -4,9 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # atualiza o "feito" (atividades do Garmin, via intervals.icu) a cada 30 minutos
+  # atualiza o "feito" (atividades do Garmin, via intervals.icu) duas vezes por hora.
+  # Fora dos minutos 0 e 30: nesses o GitHub está sobrecarregado e pula execuções agendadas.
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "13,43 * * * *"
 
 permissions:
   contents: read

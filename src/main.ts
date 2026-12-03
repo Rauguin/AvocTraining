@@ -167,7 +167,7 @@ async function iniciar() {
 
   /**
    * Botão Sync. Sempre recarrega plano.json e feito.json. Com token do GitHub guardado em Ajustes,
-   * antes dispara a atualização e espera o site novo; sem token, os dados chegam sozinhos a cada 30 minutos.
+   * antes dispara a atualização e espera o site novo; sem token, os dados chegam sozinhos pelo agendamento.
    */
   async function sincronizar() {
     if (ctx.sync.fase === "sincronizando") return;
@@ -182,7 +182,7 @@ async function iniciar() {
       estado("parado");
       ctx.aviso(navigator.onLine === false ? "Sem conexão: mostrando os últimos dados salvos."
         : token ? "Sincronizado com o Garmin." : feito.geradoEm
-        ? "Dados recarregados. Eles atualizam sozinhos a cada 30 minutos."
+        ? "Recarregado o que já foi publicado. Sem token neste aparelho, o sync não busca dados novos: eles chegam sozinhos, em geral em até 1 hora."
         : "Plano recarregado. Os dados do Garmin ainda não foram publicados.");
     } catch (e) {
       estado("erro");
