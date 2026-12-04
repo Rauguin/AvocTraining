@@ -8,6 +8,7 @@ import { FEITO_VAZIO, lerFeito, type Feito } from "./feito/esquema";
 import { telaForma } from "./ui/forma";
 import { botaoSync } from "./ui/sync";
 import { aguardarCommit, dispararEAguardar, editarPlano, ErroSync, lerToken } from "./sync/github";
+import { deveSincronizar, lerUltimaTentativa, marcarTentativa } from "./sync/auto";
 import { telaExtra } from "./ui/extra";
 import { telaEditar } from "./ui/editar";
 import { aplicarEdicao, mensagemDoCommit, type Edicao } from "./edicao/aplicar";
@@ -94,7 +95,7 @@ async function iniciar() {
     hoje: () => hojeISO(),
     inicio: () => lerPrefs(armazem).inicioDaSemana ?? ctx.plano.config.inicioDaSemana,
     sync: { fase: "parado" },
-    sincronizar,
+    sincronizar: () => sincronizar(),
     redesenhar: () => desenhar(true),
     aviso: (m) => {
       toast.textContent = m;
@@ -169,9 +170,10 @@ async function iniciar() {
    * Botão Sync. Sempre recarrega plano.json e feito.json. Com token do GitHub guardado em Ajustes,
    * antes dispara a atualização e espera o site novo; sem token, os dados chegam sozinhos pelo agendamento.
    */
-  async function sincronizar() {
+  async function sincronizar(automatico = false) {
     if (ctx.sync.fase === "sincronizando") return;
-    const estado = (fase: Contexto["sync"]["fase"], msg?: string) => { ctx.sync = { fase, msg }; desenhar(true); };
+    const estado = (fase: Contexto["sync"]["fase"], msg?: string) => { ctx.sync = { fase, msg }; redesenharSemAtrapalhar(); };
+    const avisar = (m: string) => { if (!automatico) ctx.aviso(m); };
     const token = lerToken(armazem);
     try {
       if (token) {
@@ -180,13 +182,13 @@ async function iniciar() {
       } else estado("sincronizando");
       const feito = await recarregar();
       estado("parado");
-      ctx.aviso(navigator.onLine === false ? "Sem conexão: mostrando os últimos dados salvos."
+      avisar(navigator.onLine === false ? "Sem conexão: mostrando os últimos dados salvos."
         : token ? "Sincronizado com o Garmin." : feito.geradoEm
         ? "Recarregado o que já foi publicado. Sem token neste aparelho, o sync não busca dados novos: eles chegam sozinhos, em geral em até 1 hora."
         : "Plano recarregado. Os dados do Garmin ainda não foram publicados.");
     } catch (e) {
       estado("erro");
-      ctx.aviso(e instanceof ErroSync ? e.message : "Não deu para sincronizar. Confira a conexão e tente de novo.");
+      avisar(e instanceof ErroSync ? e.message : "Não deu para sincronizar. Confira a conexão e tente de novo.");
     }
   }
 
@@ -257,13 +259,31 @@ async function iniciar() {
     document.title = h1 ? `${h1} · Treinos` : "Treinos";
   }
 
+  /** Redesenha por causa do sync, mas não por cima de quem está digitando (o redesenho apagaria o campo). */
+  function redesenharSemAtrapalhar() {
+    const foco = document.activeElement;
+    const digitando = foco instanceof HTMLInputElement || foco instanceof HTMLSelectElement || foco instanceof HTMLTextAreaElement;
+    const editando = location.hash.startsWith("#/editar/");
+    if (!digitando && !editando) desenhar(true);
+  }
+
+  /** Com token neste aparelho e dados com mais de 30 minutos, busca os dados novos sem esperar o toque. */
+  function sincronizarSeVelho() {
+    const agora = Date.now();
+    if (!deveSincronizar({ temToken: ctx.temToken(), online: navigator.onLine !== false, geradoEm: ctx.feito.geradoEm, ultimaTentativa: lerUltimaTentativa(armazem), agora })) return;
+    marcarTentativa(armazem, agora);
+    void sincronizar(true);
+  }
+
   window.addEventListener("hashchange", () => desenhar());
   // virada do dia com o app aberto ou voltando do segundo plano
   let dia = ctx.hoje();
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && ctx.hoje() !== dia) { dia = ctx.hoje(); desenhar(true); }
+    if (document.visibilityState === "visible") sincronizarSeVelho();
   });
   desenhar();
+  sincronizarSeVelho();
 }
 
 iniciar();

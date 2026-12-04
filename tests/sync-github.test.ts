@@ -76,3 +76,21 @@ describe("VO2max manual", () => {
     expect(new Marcacoes(a).exportar()).not.toContain("SEGREDO");
   });
 });
+
+import { deveSincronizar, IDADE_MAXIMA_MS, ESPERA_ENTRE_TENTATIVAS_MS } from "../src/sync/auto";
+
+describe("sync ao abrir", () => {
+  const agora = Date.parse("2026-12-04T12:00:00Z");
+  const base = { temToken: true, online: true, geradoEm: new Date(agora - IDADE_MAXIMA_MS - 1000).toISOString(), ultimaTentativa: null, agora };
+  it("dispara com token, online e dados com mais de 30 minutos (ou sem dados)", () => {
+    expect(deveSincronizar(base)).toBe(true);
+    expect(deveSincronizar({ ...base, geradoEm: null })).toBe(true);
+  });
+  it("não dispara sem token, offline, com dados recentes ou logo depois de outra tentativa", () => {
+    expect(deveSincronizar({ ...base, temToken: false })).toBe(false);
+    expect(deveSincronizar({ ...base, online: false })).toBe(false);
+    expect(deveSincronizar({ ...base, geradoEm: new Date(agora - 5 * 60_000).toISOString() })).toBe(false);
+    expect(deveSincronizar({ ...base, ultimaTentativa: agora - ESPERA_ENTRE_TENTATIVAS_MS + 1000 })).toBe(false);
+    expect(deveSincronizar({ ...base, ultimaTentativa: agora - ESPERA_ENTRE_TENTATIVAS_MS - 1000 })).toBe(true);
+  });
+});

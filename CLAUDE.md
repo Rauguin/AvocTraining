@@ -50,6 +50,7 @@ O app do Garmin Connect no iPhone trata o `.fit` como percurso e o site do Conne
 - Pareamento treino ↔ atividade (`src/feito/parear.ts`): campo `atividade` do treino (correção manual, id da atividade no intervals.icu) › pareamento do intervals.icu pelo evento `avoc-<id>` › mesma data e esporte. Atividade sem treino aparece como "extra".
 - % de feito (`src/feito/aderencia.ts`): pela carga quando há carga planejada; senão pela distância (treino só por distância) ou duração (só por tempo); treino misto ou com botão lap fica sem %.
 - No app, feito = marcação manual OU atividade pareada; o sync nunca desfaz a manual.
+- Na prática o agendamento do GitHub quase não roda (2 execuções em 3 dias, em dezembro de 2026). Por isso o app, quando tem token guardado no aparelho, dispara o deploy sozinho ao abrir ou voltar ao primeiro plano se os dados têm mais de 30 minutos (`src/sync/auto.ts`). Sem token, só o botão sync manual e o agendamento.
 - O agendamento do GitHub pode atrasar alguns minutos e, em repositório público, é desligado após 60 dias sem commits. Se o "dados de" parar de andar, um commit qualquer (ou Actions › Deploy › Enable) religa.
 - VO2max é digitado em Ajustes e fica só no aparelho (entra no backup). O token do GitHub do sync imediato também fica só no aparelho e não entra no backup.
 
