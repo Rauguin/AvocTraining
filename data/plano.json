@@ -93,52 +93,15 @@
       "data": "2026-12-04",
       "esporte": "bike",
       "ambiente": "rolo",
-      "titulo": "3 x 20 min ritmado",
-      "resumo": "Rolo: 3 blocos de 20 min com 5 min leve entre eles",
-      "observacoes": "Ritmado por PSE até o teste de FTP.",
+      "titulo": "Bike 60 min leve",
+      "resumo": "Rolo, giro leve",
+      "observacoes": "Trocado do 3 x 20 ritmado: dia de teste ergométrico. Esforço leve, dá para conversar.",
       "passos": [
         {
-          "tipo": "aquecimento",
+          "tipo": "ativo",
           "nome": "Leve",
           "duracao": {
-            "tempo": 600
-          },
-          "alvo": {
-            "tipo": "livre"
-          }
-        },
-        {
-          "tipo": "repeticao",
-          "vezes": 3,
-          "passos": [
-            {
-              "tipo": "ativo",
-              "nome": "Ritmado",
-              "duracao": {
-                "tempo": 1200
-              },
-              "alvo": {
-                "tipo": "livre"
-              },
-              "nota": "PSE"
-            },
-            {
-              "tipo": "recuperacao",
-              "nome": "Leve",
-              "duracao": {
-                "tempo": 300
-              },
-              "alvo": {
-                "tipo": "livre"
-              }
-            }
-          ]
-        },
-        {
-          "tipo": "desaquecimento",
-          "nome": "Leve",
-          "duracao": {
-            "tempo": 600
+            "tempo": 3600
           },
           "alvo": {
             "tipo": "livre"
